@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر تفسير نماذج الذكاء الاصطناعي | Explainable AI Lab — المبرمج مرتضى</title>
+<title>مختبر تفسير نماذج الذكاء الاصطناعي | Explainable AI Lab — المطور مرتضى</title>
 <meta name="description" content="Train real logistic regression, decision tree and random forest on your own CSV, then explain them: permutation importance, partial dependence + ICE, local occlusion and counterfactuals. درّب نماذج حقيقية على بياناتك وفسّر قراراتها.">
 <style>
 :root{--bg:#06121f;--bg2:#0a1e33;--card:rgba(16,42,67,.72);--card2:rgba(22,56,88,.55);--line:rgba(110,200,255,.22);--txt:#eaf6ff;--mut:#9fc3dd;--acc:#22d3ee;--acc2:#34d399;--warn:#fbbf24;--bad:#fb7185;--vio:#a78bfa;--r:18px}
@@ -254,7 +254,7 @@ footer a{text-decoration:none}
 </section>
 
 <footer>
-  <div><b>المبرمج مرتضى / Programmer Mortada</b></div>
+  <div><b>المطور مرتضى / Developer Mortada</b></div>
   <div>Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> ·
   <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
   <div data-i="footNote"></div>
@@ -288,7 +288,7 @@ const sd=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s
 const I={
 ar:{badge:"🧠 هندسة ذكاء اصطناعي — ذكاء اصطناعي قابل للتفسير XAI",title:"مختبر تفسير نماذج الذكاء الاصطناعي",
 subtitle:"درّب ثلاثة نماذج حقيقية على بياناتك أنت (انحدار لوجستي، شجرة قرار، غابة عشوائية) ثم افتح صندوقها الأسود: أهمية التبديل، الاعتماد الجزئي PDP وICE، تفسير كل قرار محلياً، وأصغر مثال مضاد يقلب التنبؤ — مثل أدوات XAI في أمريكا وأوروبا، بالعربي.",
-credit:"المبرمج مرتضى / Programmer Mortada",dash:"لوحة التحكم الحية",
+credit:"المطور مرتضى / Developer Mortada",dash:"لوحة التحكم الحية",
 dashSub:"تسعة مؤشرات محسوبة فعلياً من بياناتك ونماذجك المدرّبة الآن — غيّر البيانات أو الإعدادات وأعد التدريب وتتحدث كلها.",
 dataT:"البيانات",dataSub:"الصق CSV أو استورد ملفاً (فاصلة/فاصلة منقوطة/تاب، مقتبس، أرقام عربية ٠١٢٣ مقبولة). الحدود المعلنة: 5000 صف مستخدم (بعد حذف صفوف الهدف المفقود)، 60 ميزة كحد أقصى (الزائد يُقصّ ويُعلن)، ولصق/ملف حتى 5MB تقريباً. الميزات الرقمية والفئوية تُكتشف تلقائياً، الفئوية one-hot بحد 12 فئة لكل عمود والباقي «أخرى»، والمفقود يُعوَّض بوسيط/منوال مجموعة التدريب مع تقرير كامل.",
 csvLab:"الصق بيانات CSV هنا (السطر الأول عناوين الأعمدة)",
@@ -415,7 +415,7 @@ quick:["ما هذا المشروع؟","ما أهم ميزة؟","اشرح مؤش�
 unavailable:"تعذّر الوصول لخادم صابونة الآن — جرّب بعد قليل. (أسئلة المشروع أجيب عنها محلياً دائماً.)"},
 en:{badge:"🧠 AI Engineering — Explainable AI (XAI)",title:"Explainable AI Lab",
 subtitle:"Train three real models on your own data (logistic regression, decision tree, random forest), then open the black box: permutation importance, partial dependence + ICE, per-decision local explanations, and the smallest counterfactual that flips a prediction — like US/European XAI tools, in Arabic and English.",
-credit:"Programmer Mortada / المبرمج مرتضى",dash:"Live Dashboard",
+credit:"Developer Mortada / المطور مرتضى",dash:"Live Dashboard",
 dashSub:"Nine indicators computed live from your data and the models just trained — change the data or settings, retrain, and they all update.",
 dataT:"Data",dataSub:"Paste CSV or import a file (comma/semicolon/tab, quoted fields, Arabic numerals ٠١٢٣ accepted). Declared caps: 5000 rows used (after dropping missing-target rows), at most 60 features (extras trimmed and declared), paste/file up to about 5MB. Numeric/categorical features are detected automatically, categoricals one-hot encoded with a 12-category cap per column (rest = “other”), missing values imputed with train median/mode with a full report.",
 csvLab:"Paste CSV data here (first row = column headers)",
@@ -1602,7 +1602,7 @@ function reportObj(){
    :{trainR2:nn(m.train.r2),testR2:nn(m.test.r2),testRmse:nn(m.test.rmse),
      testMae:nn(m.test.mae),oob:k==="forest"&&S.models.forest.oob!==undefined?nn(S.models.forest.oob):null};});
  const ld=hasModels()?localData():null;
- return{project:"Explainable AI Lab",credit:"Programmer Mortada / المبرمج مرتضى",
+ return{project:"Explainable AI Lab",credit:"Developer Mortada / المطور مرتضى",
   generatedAt:new Date().toISOString(),
   dataSource:S.source==="sample"?"SYNTHETIC SAMPLE ("+S.sampleKind+") - not real data":"user data",
   target:S.raw?S.raw.headers[S.targetIdx]:null,task:S.task,classes:S.classes,
@@ -1749,8 +1749,8 @@ function localAnswer(q){
   "هذا مختبر تفسير نماذج الذكاء الاصطناعي: تدرّب انحداراً لوجستياً وشجرة قرار وغابة عشوائية على بياناتك، ثم تفسّرها بأهمية التبديل وPDP/ICE والتفسير المحلي والمثال المضاد — كل الحسابات حقيقية في متصفحك.":
   "This is the Explainable AI Lab: train logistic regression, a decision tree and a random forest on your data, then explain them with permutation importance, PDP/ICE, local occlusion and counterfactuals — all really computed in your browser.";
  if(/من صنعك|من مطورك|من انت|who are you|who (made|developed) you|your (maker|developer|creator)/.test(s))return ar?
-  "أنا صابونة AI 🔴 مساعد هذا المشروع، وصانعي ومطوّري هو المبرمج مرتضى.":
-  "I am Sabouna AI 🔴, this project's assistant, made and developed by Programmer Mortada.";
+  "أنا صابونة AI 🔴 مساعد هذا المشروع، وصانعي ومطوّري هو المطور مرتضى.":
+  "I am Sabouna AI 🔴, this project's assistant, made and developed by Developer Mortada.";
  if(/مثال مضاد|counterfactual/.test(s))return warn+(ar?
   "المثال المضاد يبحث فعلياً ضمن نطاقات بياناتك عن أصغر تغيير يقلب تنبؤ الصف المختار: نبحث المفردة والأزواج معاً (الأزواج لأهم 6 ميزات بشبكة 7 قيم) ونعيد الأرخص فعلاً بكلفة معيارية بـIQR. اختر صفاً واضغط «ابحث عن أصغر مثال مضاد» — إن لم يوجد ضمن الشبكة سنقول ذلك بصراحة. هو شرح للنموذج لا توصية عملية.":
   "The counterfactual really searches inside your data's ranges for the smallest change that flips the selected row: singles and pairs together (pairs for the top 6 features on a 7-value grid), returning the truly cheapest at IQR-normalised cost. Pick a row and press “Find smallest counterfactual” — if none exists in the grid we say so. It explains the model; it is not practical advice.");
