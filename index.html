@@ -117,6 +117,40 @@ footer a{text-decoration:none}
 @media (max-width:640px){.kpi .val{font-size:20px}header.hero{padding:16px}.net{width:68px;height:68px}.barrow{grid-template-columns:minmax(84px,120px) 1fr minmax(70px,auto)}}
 @media (max-width:375px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px}.kpi .val{font-size:17px}.kpi .val.small{font-size:14px}.wrap{padding:12px 8px 90px}section.card{padding:13px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.kpi:hover,.btn:hover,.langbtn:hover,#sabBtn:hover{transform:none}.card:hover .ico{transform:none}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 — AI neural theme ===== */
+@property --mz-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes mzSpin{to{--mz-ang:360deg}}
+@keyframes mzFlow{to{background-position:200% 50%}}
+@keyframes mzGlowPulse{0%,100%{box-shadow:0 0 0 rgba(34,211,238,0),0 14px 40px rgba(0,0,0,.35)}50%{box-shadow:0 0 26px rgba(34,211,238,.35),0 14px 40px rgba(0,0,0,.35)}}
+@keyframes mzFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-6deg)}}
+@keyframes mzShine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mzBadge{0%,100%{box-shadow:0 0 0 rgba(52,211,153,0)}50%{box-shadow:0 0 18px rgba(52,211,153,.65)}}
+header.hero{position:relative;border:2px solid transparent;background:linear-gradient(135deg,rgba(10,38,64,.92),rgba(16,24,64,.88)) padding-box,conic-gradient(from var(--mz-ang),#22d3ee,#34d399,#a78bfa,#fb7185,#22d3ee) border-box;animation:mzSpin 7s linear infinite,mzGlowPulse 3.2s ease-in-out infinite;backdrop-filter:blur(16px) saturate(1.5)}
+.hero h1{font-size:clamp(28px,6vw,52px);background:linear-gradient(90deg,#22d3ee,#34d399,#a78bfa,#fb7185,#22d3ee);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mzFlow 4s linear infinite;filter:drop-shadow(0 0 14px rgba(34,211,238,.35))}
+.badge{animation:mzBadge 2s ease-in-out infinite}
+.net{width:120px;height:120px;animation:mzFloat 4s ease-in-out infinite}
+.mz-scene{margin-top:16px;height:300px;border-radius:24px;overflow:hidden;position:relative;border:2px solid transparent;background:linear-gradient(rgba(4,16,34,.92),rgba(10,20,52,.92)) padding-box,conic-gradient(from var(--mz-ang),#a78bfa,#22d3ee,#34d399,#fb7185,#a78bfa) border-box;animation:mzSpin 9s linear infinite,mzGlowPulse 3.6s ease-in-out infinite}
+.mz-scene canvas{width:100%;height:100%;display:block}
+.mz-scene .mz-cap{position:absolute;inset-inline-start:14px;bottom:10px;font-size:12.5px;color:#bfe9ff;background:rgba(4,18,36,.65);padding:4px 12px;border-radius:999px;border:1px solid rgba(110,200,255,.4);backdrop-filter:blur(6px)}
+section.card{position:relative;background:linear-gradient(160deg,rgba(16,46,76,.78),rgba(18,30,70,.66));backdrop-filter:blur(16px) saturate(1.4);border-color:rgba(110,200,255,.35)}
+section.card::before{content:"";position:absolute;top:0;inset-inline:18px;height:3px;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#34d399,#a78bfa,#fb7185,#22d3ee);background-size:200% 100%;animation:mzFlow 3.5s linear infinite}
+section.card h2 .ico{animation:mzFloat 3.4s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(34,211,238,.8))}
+.kpi{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(20,58,92,.72),rgba(30,34,84,.6));backdrop-filter:blur(12px);animation:mzGlowPulse 3.4s ease-in-out infinite}
+.kpi:nth-child(2n){animation-delay:.5s}.kpi:nth-child(3n){animation-delay:1s}.kpi:nth-child(4n){animation-delay:1.5s}
+.kpi::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#34d399,#22d3ee);background-size:200% 100%;animation:mzFlow 2.8s linear infinite}
+.kpi .val{background:linear-gradient(90deg,#eaf6ff,#22d3ee,#a78bfa,#eaf6ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mzFlow 5s linear infinite}
+.kpi.good .val,.kpi.warn .val,.kpi.bad .val{-webkit-background-clip:initial;background:none}
+.kpi.good .val{color:var(--acc2)}.kpi.warn .val{color:var(--warn)}.kpi.bad .val{color:var(--bad)}
+.btn,.langbtn{position:relative;overflow:hidden;background:linear-gradient(120deg,#0369a1,#22d3ee,#6d28d9,#34d399,#0369a1);background-size:220% 100%;animation:mzFlow 4.5s linear infinite}
+.btn::after,.langbtn::after{content:"";position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:mzShine 3.2s ease-in-out infinite;pointer-events:none}
+.btn.ghost{background:rgba(10,36,60,.55)}
+.barfill{overflow:hidden}
+.barfill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);background-size:60px 100%;background-repeat:no-repeat;animation:mzBarShine 2.2s linear infinite}
+@keyframes mzBarShine{from{background-position:-70px 0}to{background-position:calc(100% + 70px) 0}}
+svg.chart{filter:drop-shadow(0 0 10px rgba(34,211,238,.28))}
+#mzParticles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55}
+@media (prefers-reduced-motion:reduce){header.hero,.mz-scene,.hero h1,.badge,.net,section.card::before,section.card h2 .ico,.kpi,.kpi::before,.kpi .val,.btn,.langbtn,.btn::after,.langbtn::after,.barfill::after{animation:none!important}#mzParticles{display:none}}
 </style>
 </head>
 <body>
@@ -137,6 +171,7 @@ footer a{text-decoration:none}
   </svg>
   <button class="langbtn" id="langBtn" type="button">English</button>
 </header>
+<div class="mz-scene" aria-hidden="true"><canvas id="mzScene"></canvas><span class="mz-cap">🧠 شبكة عصبية حية · Live neural network</span></div>
 
 <section class="card">
   <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i="dash"></span></h2>
@@ -1821,6 +1856,73 @@ S.targetIdx=S.raw.headers.length-1;
 applyLang();
 analyze();
 log("logInit");
+</script>
+
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v2 — AI neural scene ===== */
+(function(){
+"use strict";
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var cv=document.getElementById("mzScene");if(!cv)return;
+var ctx=cv.getContext("2d");if(!ctx)return;
+var W=0,H=0,DPR=1,layers=[5,7,7,4],nodes=[],edges=[],pulses=[],parts=[],t0=performance.now();
+var COLS=["#22d3ee","#34d399","#a78bfa","#fb7185"];
+function layout(){
+  var r=cv.parentNode.getBoundingClientRect();W=Math.max(280,r.width);H=300;
+  DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  nodes=[];edges=[];
+  for(var L=0;L<layers.length;L++){var col=[];
+    for(var i=0;i<layers[L];i++){var x=W*(0.14+0.24*L),y=H*(0.16+0.68*(layers[L]===1?0.5:i/(layers[L]-1)));
+      col.push({x:x,y:y,baseY:y,ph:Math.random()*6.28,c:COLS[L]});}
+    nodes.push(col);}
+  for(var a=0;a<layers.length-1;a++)for(var b=0;b<nodes[a].length;b++)for(var c=0;c<nodes[a+1].length;c++)
+    if((b+c)%2===0||Math.random()<0.35)edges.push([nodes[a][b],nodes[a+1][c],COLS[a]]);
+  pulses=[];for(var p=0;p<26;p++)pulses.push({e:edges[(Math.random()*edges.length)|0],u:Math.random(),sp:0.25+Math.random()*0.55});
+  parts=[];for(var q=0;q<44;q++)parts.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,c:COLS[q%4],vy:-(6+Math.random()*16),ph:Math.random()*6.28});
+}
+function draw(now){
+  var t=(now-t0)/1000;ctx.clearRect(0,0,W,H);
+  var g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,W*0.62);
+  g.addColorStop(0,"rgba(34,211,238,.20)");g.addColorStop(0.55,"rgba(167,139,250,.10)");g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  var L,i,n;
+  for(L=0;L<nodes.length;L++)for(i=0;i<nodes[L].length;i++){n=nodes[L][i];n.y=n.baseY+Math.sin(t*1.6+n.ph)*7;}
+  ctx.lineWidth=1.3;
+  for(i=0;i<edges.length;i++){var e=edges[i];ctx.strokeStyle=e[2];ctx.globalAlpha=0.30+0.18*Math.sin(t*2+i);
+    ctx.beginPath();ctx.moveTo(e[0].x,e[0].y);ctx.lineTo(e[1].x,e[1].y);ctx.stroke();}
+  ctx.globalAlpha=1;
+  for(i=0;i<pulses.length;i++){var p=pulses[i];p.u+=p.sp*0.016;if(p.u>1){p.u=0;p.e=edges[(Math.random()*edges.length)|0];}
+    var x=p.e[0].x+(p.e[1].x-p.e[0].x)*p.u,y=p.e[0].y+(p.e[1].y-p.e[0].y)*p.u;
+    ctx.save();ctx.shadowColor=p.e[2];ctx.shadowBlur=14;ctx.fillStyle="#ffffff";
+    ctx.beginPath();ctx.arc(x,y,3.1,0,6.283);ctx.fill();ctx.restore();}
+  for(L=0;L<nodes.length;L++)for(i=0;i<nodes[L].length;i++){n=nodes[L][i];
+    var rr=8+2.6*Math.sin(t*2.4+n.ph);
+    ctx.save();ctx.shadowColor=n.c;ctx.shadowBlur=22;ctx.fillStyle=n.c;
+    ctx.beginPath();ctx.arc(n.x,n.y,rr,0,6.283);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle="rgba(255,255,255,.92)";
+    ctx.beginPath();ctx.arc(n.x-rr*0.3,n.y-rr*0.3,rr*0.34,0,6.283);ctx.fill();ctx.restore();
+    ctx.strokeStyle=n.c;ctx.globalAlpha=0.35+0.3*Math.sin(t*2.4+n.ph);ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(n.x,n.y,rr+6+3*Math.sin(t*2.4+n.ph),0,6.283);ctx.stroke();ctx.globalAlpha=1;}
+  /* sweeping explanation lens */
+  var lx=W*(0.5+0.38*Math.sin(t*0.55)),ly=H*(0.5+0.26*Math.cos(t*0.8));
+  ctx.save();ctx.shadowColor="#fbbf24";ctx.shadowBlur=18;ctx.strokeStyle="#fbbf24";ctx.lineWidth=3.4;
+  ctx.beginPath();ctx.arc(lx,ly,34,0,6.283);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(lx+24,ly+24);ctx.lineTo(lx+52,ly+52);ctx.stroke();ctx.restore();
+  for(i=0;i<parts.length;i++){var q=parts[i];q.y+=q.vy*0.016;if(q.y<-6){q.y=H+6;q.x=Math.random()*W;}
+    ctx.save();ctx.shadowColor=q.c;ctx.shadowBlur=10;ctx.fillStyle=q.c;ctx.globalAlpha=0.55+0.4*Math.sin(t*3+q.ph);
+    ctx.beginPath();ctx.arc(q.x+Math.sin(t+q.ph)*8,q.y,q.r,0,6.283);ctx.fill();ctx.restore();}
+  ctx.globalAlpha=1;
+}
+layout();draw(performance.now());
+if(reduced)return;
+var running=true,raf=0;
+function loop(now){if(!running)return;draw(now);raf=requestAnimationFrame(loop);}
+raf=requestAnimationFrame(loop);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){running=false;cancelAnimationFrame(raf);}
+  else if(!running){running=true;raf=requestAnimationFrame(loop);}});
+var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(layout,160);});
+})();
 </script>
 </body>
 </html>
