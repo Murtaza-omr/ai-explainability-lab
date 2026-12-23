@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر تفسير نماذج الذكاء الاصطناعي | Explainable AI Lab — المبرمج مرتضى</title>
+<meta name="description" content="Train real logistic regression, decision tree and random forest on your own CSV, then explain them: permutation importance, partial dependence + ICE, local occlusion and counterfactuals. درّب نماذج حقيقية على بياناتك وفسّر قراراتها.">
+<style>
+:root{--bg:#06121f;--bg2:#0a1e33;--card:rgba(16,42,67,.72);--card2:rgba(22,56,88,.55);--line:rgba(110,200,255,.22);--txt:#eaf6ff;--mut:#9fc3dd;--acc:#22d3ee;--acc2:#34d399;--warn:#fbbf24;--bad:#fb7185;--vio:#a78bfa;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#134e6e 0,transparent 60%),radial-gradient(900px 500px at 0% 110%,#123a5e 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh;overflow-x:hidden}
+a{color:var(--acc)}button,input,select,textarea{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+header.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,rgba(14,60,92,.85),rgba(10,32,54,.7));backdrop-filter:blur(10px);box-shadow:0 18px 50px rgba(0,0,0,.35);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero h1{margin:0;font-size:clamp(22px,4vw,36px);line-height:1.25}
+.hero p{margin:8px 0 0;color:var(--mut);max-width:720px;line-height:1.7}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--acc);font-size:13px;background:rgba(34,211,238,.08)}
+.langbtn{min-height:44px;background:linear-gradient(135deg,#0369a1,#1d4ed8);color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;font-weight:700;transition:transform .2s,box-shadow .2s}
+.langbtn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(14,165,201,.4)}
+.net{width:96px;height:96px;flex:0 0 auto}
+.net .edge{stroke:rgba(110,200,255,.4);stroke-width:1.4}
+.net .node{fill:#22d3ee;filter:drop-shadow(0 0 5px #22d3ee);transform-origin:center;animation:pulse 2.6s ease-in-out infinite}
+.net .node.v{fill:#a78bfa;filter:drop-shadow(0 0 5px #a78bfa);animation-delay:.7s}
+.net .node.g{fill:#34d399;filter:drop-shadow(0 0 5px #34d399);animation-delay:1.3s}
+.net .lens{fill:none;stroke:#fbbf24;stroke-width:2.6;animation:sweep 5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes sweep{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,10px)}}
+section.card{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);backdrop-filter:blur(10px);animation:rise .6s ease both}
+section.card h2{margin:0 0 6px;font-size:20px;display:flex;gap:10px;align-items:center}
+section.card h3{margin:16px 0 8px;font-size:16px}
+section.card .sub{color:var(--mut);margin:0 0 14px;line-height:1.7;font-size:14px}
+.ico{width:26px;height:26px;flex:0 0 auto;color:var(--acc);transition:transform .35s}
+.card:hover .ico{transform:rotate(-8deg) scale(1.12)}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);transition:transform .25s,border-color .25s}
+.kpi:hover{transform:translateY(-3px);border-color:var(--acc)}
+.kpi .lab{color:var(--mut);font-size:12.5px;line-height:1.5}
+.kpi .val{font-size:24px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi .val.small{font-size:16.5px;line-height:1.45}
+.kpi .unit{font-size:12.5px;color:var(--mut);font-weight:600;display:block;margin-top:2px}
+.kpi.good .val{color:var(--acc2)}.kpi.warn .val{color:var(--warn)}.kpi.bad .val{color:var(--bad)}
+.verdict{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(6,24,40,.6);line-height:1.8;font-size:14.5px}
+.chk{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.chk.ok{color:var(--acc2);border-color:rgba(52,211,153,.5)}
+.chk.no{color:var(--warn);border-color:rgba(251,191,36,.5)}
+.cols{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+label.f{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+label.f input,label.f select,label.f textarea{font-size:16px}
+label.f span{display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(4,18,32,.75);color:var(--txt);outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row .grow{flex:1 1 200px}
+.btn{background:linear-gradient(135deg,#0369a1,#1d4ed8);color:#fff;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;font-weight:700;transition:transform .2s,box-shadow .2s;min-height:44px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(14,165,201,.35)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.tblwrap{overflow-x:auto;border-radius:10px}
+.tblwrap:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input{min-height:44px}
+table{width:100%;min-width:520px;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid rgba(110,200,255,.13);text-align:center;vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:12.5px}
+td.num,th.num{font-variant-numeric:tabular-nums}
+tr.best td{background:rgba(52,211,153,.1);font-weight:700}
+td.tgt,th.tgt{background:rgba(167,139,250,.16)}
+.note{border-inline-start:4px solid var(--warn);background:rgba(251,191,36,.08);padding:12px 14px;border-radius:10px;color:#fde9c0;line-height:1.8;font-size:14px}
+.sample{border:1px dashed var(--vio);color:#ddd0ff;background:rgba(167,139,250,.09);padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.7}
+.realnote{border:1px solid rgba(52,211,153,.45);color:#b7f4dc;background:rgba(52,211,153,.08);padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.7}
+.err{border-inline-start:4px solid var(--bad);background:rgba(251,113,133,.09);padding:12px 14px;border-radius:10px;color:#ffd3da;line-height:1.8;font-size:14px}
+.report{color:var(--mut);font-size:13.5px;line-height:1.9}
+.report b{color:var(--txt)}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.barrow{display:grid;grid-template-columns:minmax(110px,180px) 1fr minmax(86px,auto);gap:10px;align-items:center;font-size:13.5px}
+.barrow .nm{word-break:break-word}
+.bartrack{position:relative;height:18px;border-radius:9px;background:rgba(110,200,255,.1);overflow:hidden}
+.barfill{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:9px;background:linear-gradient(90deg,#0369a1,#22d3ee);transition:width .7s ease,left .7s ease}
+.barfill.g{background:linear-gradient(90deg,#047857,#34d399)}
+.barfill.v{background:linear-gradient(90deg,#6d28d9,#a78bfa)}
+.barfill.neg{background:linear-gradient(90deg,#e11d48,#fb7185)}
+.errwhisk{position:absolute;top:50%;height:3px;background:#fde9c0;transform:translateY(-50%);transition:left .7s ease,width .7s ease,opacity .7s ease;border-radius:2px}
+.barrow .vl{font-variant-numeric:tabular-nums;color:var(--mut);text-align:end}
+.divtrack{position:relative;height:18px;border-radius:9px;background:rgba(110,200,255,.1)}
+.divtrack::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(234,246,255,.45)}
+.divfill{position:absolute;top:0;bottom:0;border-radius:9px;transition:all .7s ease}
+svg.chart{width:100%;height:auto;display:block;animation:rise .55s ease both}
+.kpi{animation:rise .5s ease both}
+.kpi .val{transition:color .4s ease}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mut);font-size:13px;margin-top:8px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+#log{max-height:180px;overflow:auto;font-size:13px;color:var(--mut);line-height:1.9;margin:0;padding-inline-start:20px}
+footer{margin-top:22px;text-align:center;color:var(--mut);line-height:2;font-size:14px}
+footer a{text-decoration:none}
+.how ol{line-height:2;color:var(--mut);padding-inline-start:22px}
+.how b{color:var(--txt)}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 28%,#ff8a8a,#ef1d1d 55%,#b30d0d);cursor:pointer;z-index:60;box-shadow:0 14px 34px rgba(239,29,29,.45);transition:transform .25s;padding:0}
+#sabBtn:hover{transform:scale(1.08)}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:16px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{inset-inline-start:15px}#sabBtn .eye.r{inset-inline-end:15px}
+#sabBtn .pupil{position:absolute;width:6px;height:7px;background:#141414;border-radius:50%;top:4px;left:3.5px;transition:transform .08s linear}
+#sabPanel{visibility:hidden;position:fixed;bottom:96px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));display:flex;flex-direction:column;background:rgba(8,28,47,.97);border:1px solid var(--line);border-radius:20px;z-index:61;box-shadow:0 24px 60px rgba(0,0,0,.55);opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s}
+#sabPanel.open{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .3s ease,transform .3s ease,visibility 0s}
+#sabPanel .head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:800}
+#sabMsgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.75}
+.msg{padding:10px 13px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(34,211,238,.12);align-self:flex-start}
+.msg.me{background:rgba(52,211,153,.16);align-self:flex-end}
+.quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+.quick button{background:transparent;border:1px solid var(--line);color:var(--acc);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;font-size:12.5px;transition:background .2s}
+.quick button:hover{background:rgba(34,211,238,.14)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+@media (max-width:640px){.kpi .val{font-size:20px}header.hero{padding:16px}.net{width:68px;height:68px}.barrow{grid-template-columns:minmax(84px,120px) 1fr minmax(70px,auto)}}
+@media (max-width:375px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px}.kpi .val{font-size:17px}.kpi .val.small{font-size:14px}.wrap{padding:12px 8px 90px}section.card{padding:13px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.kpi:hover,.btn:hover,.langbtn:hover,#sabBtn:hover{transform:none}.card:hover .ico{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div>
+    <span class="badge" data-i="badge"></span>
+    <h1 data-i="title"></h1>
+    <p data-i="subtitle"></p>
+    <p style="font-weight:700;color:var(--txt)" data-i="credit"></p>
+  </div>
+  <svg class="net" viewBox="0 0 96 96" aria-hidden="true">
+    <path class="edge" d="M18 24L46 16M18 24L46 48M18 56L46 48M18 56L46 78M18 24L18 56M46 16L74 34M46 48L74 34M46 48L74 66M46 78L74 66M46 16L46 48M46 48L46 78"/>
+    <circle class="node" cx="18" cy="24" r="5"/><circle class="node g" cx="18" cy="56" r="5"/>
+    <circle class="node v" cx="46" cy="16" r="5"/><circle class="node" cx="46" cy="48" r="6"/><circle class="node g" cx="46" cy="78" r="5"/>
+    <circle class="node v" cx="74" cy="34" r="5"/><circle class="node" cx="74" cy="66" r="5"/>
+    <g class="lens"><circle cx="66" cy="52" r="13"/><path d="M75 61L86 72"/></g>
+  </svg>
+  <button class="langbtn" id="langBtn" type="button">English</button>
+</header>
+
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i="dash"></span></h2>
+  <p class="sub" data-i="dashSub"></p>
+  <div id="sampleBanner" style="margin-bottom:12px"></div>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-i="dataT"></span></h2>
+  <p class="sub" data-i="dataSub"></p>
+  <label class="f"><span data-i="csvLab"></span>
+    <textarea id="csvIn" rows="5" placeholder="age,income,approved&#10;34,5200,1&#10;51,3100,0"></textarea></label>
+  <div class="row">
+    <button class="btn" id="importText" type="button" data-i="importText"></button>
+    <label class="btn ghost" id="csvFileLab" tabindex="0" role="button" style="cursor:pointer;display:inline-flex;align-items:center"><span data-i="importFile"></span><input type="file" id="csvFile" accept=".csv,.txt,.tsv" hidden></label>
+    <button class="btn ghost" id="sampleLoan" type="button" data-i="sampleLoan"></button>
+    <button class="btn ghost" id="sampleHouse" type="button" data-i="sampleHouse"></button>
+    <span id="csvMsg" aria-live="polite" style="color:var(--mut);font-size:13px"></span>
+  </div>
+  <div class="grid cols" style="margin-top:14px">
+    <label class="f"><span data-i="targetLab"></span><select id="targetSel"></select></label>
+    <label class="f"><span data-i="taskLab"></span><select id="taskSel">
+      <option value="auto" data-i="taskAuto"></option>
+      <option value="classification" data-i="taskCls"></option>
+      <option value="regression" data-i="taskReg"></option></select></label>
+  </div>
+  <div id="dataReport" class="report" aria-live="polite"></div>
+  <div class="tblwrap" tabindex="0" role="region" id="previewWrap" style="margin-top:10px"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="12" r="2.6"/><path d="M8.3 7.2L15.6 11M8.3 16.8L15.6 13"/></svg><span data-i="trainT"></span></h2>
+  <p class="sub" data-i="trainSub"></p>
+  <div class="grid cols">
+    <label class="f"><span data-i="seedLab"></span><input type="number" id="seedIn" value="42" min="0" max="999999" step="1"></label>
+    <label class="f"><span data-i="testLab"></span><input type="number" id="testPct" value="20" min="10" max="40" step="5"></label>
+    <label class="f"><span data-i="depthLab"></span><input type="number" id="depthIn" value="6" min="2" max="12" step="1"></label>
+    <label class="f"><span data-i="treesLab"></span><input type="number" id="treesIn" value="60" min="10" max="200" step="10"></label>
+    <label class="f"><span data-i="repeatsLab"></span><input type="number" id="repeatsIn" value="10" min="3" max="30" step="1"></label>
+    <label class="f"><span data-i="modelLab"></span><select id="modelSel">
+      <option value="forest" data-i="mForest"></option>
+      <option value="tree" data-i="mTree"></option>
+      <option value="linear" data-i="mLinear"></option></select></label>
+  </div>
+  <div class="row">
+    <button class="btn" id="trainBtn" type="button" data-i="trainBtn"></button>
+    <span id="trainMsg" aria-live="polite" style="color:var(--mut);font-size:13px"></span>
+  </div>
+  <div class="tblwrap" tabindex="0" role="region" id="metricsWrap" style="margin-top:12px"></div>
+  <div id="confusionWrap" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M6 21V11M11 21V5M16 21v-9M21 21V8"/></svg><span data-i="globalT"></span></h2>
+  <p class="sub" data-i="globalSub"></p>
+  <h3 data-i="permT"></h3>
+  <div id="permWrap"></div>
+  <h3 data-i="impT"></h3>
+  <div id="impWrap"></div>
+  <h3 data-i="coefT"></h3>
+  <div class="tblwrap" tabindex="0" role="region" id="coefWrap"></div>
+  <h3 data-i="corrT"></h3>
+  <div id="corrWrap"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20C7 20 8 6 12 6s5 9 9 9"/><path d="M3 20h18M3 20V4"/></svg><span data-i="pdpT"></span></h2>
+  <p class="sub" data-i="pdpSub"></p>
+  <div class="grid cols">
+    <label class="f"><span data-i="pdpFeatLab"></span><select id="pdpFeature"></select></label>
+    <label class="f" id="pdpClassWrap"><span data-i="pdpClassLab"></span><select id="pdpClass"></select></label>
+  </div>
+  <div id="pdpChart"></div>
+  <div class="legend" id="pdpLegend"></div>
+  <div class="report" id="pdpNote"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg><span data-i="localT"></span></h2>
+  <p class="sub" data-i="localSub"></p>
+  <div class="row">
+    <button class="btn ghost" id="localPrev" type="button" data-i="prevRow"></button>
+    <label class="f grow" style="margin:0"><span data-i="rowLab"></span><input type="number" id="localRow" value="1" min="1" step="1"></label>
+    <button class="btn ghost" id="localNext" type="button" data-i="nextRow"></button>
+  </div>
+  <div id="localInfo" class="report" style="margin-top:10px" aria-live="polite"></div>
+  <div id="localWrap"></div>
+  <h3 data-i="cfT"></h3>
+  <p class="sub" data-i="cfSub"></p>
+  <div class="row">
+    <label class="f grow" id="cfThreshWrap" style="margin:0;display:none"><span data-i="cfThreshLab"></span><input type="number" id="cfThreshold" step="any"></label>
+    <button class="btn" id="cfBtn" type="button" data-i="cfBtn"></button>
+  </div>
+  <div id="cfResult" style="margin-top:12px" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg><span data-i="exportT"></span></h2>
+  <div class="row">
+    <button class="btn" id="expJson" type="button" data-i="expJson"></button>
+    <button class="btn ghost" id="expCsv" type="button" data-i="expCsv"></button>
+    <button class="btn ghost" id="copyBtn" type="button" data-i="copyBtn"></button>
+    <span id="expMsg" aria-live="polite" style="color:var(--acc2);font-size:13px;white-space:pre-wrap"></span>
+  </div>
+  <h3 data-i="logT" style="margin-top:18px"></h3>
+  <ul id="log"></ul>
+</section>
+
+<section class="card how">
+  <h2><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><span data-i="howT"></span></h2>
+  <ol id="howList"></ol>
+  <div class="note" data-i="honest" style="margin-top:12px"></div>
+</section>
+
+<footer>
+  <div><b>المبرمج مرتضى / Programmer Mortada</b></div>
+  <div>Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> ·
+  <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
+  <div data-i="footNote"></div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+  <span class="eye l"><span class="pupil"></span></span>
+  <span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" role="dialog" aria-modal="true" aria-label="Sabouna AI">
+  <div class="head"><span>🔴 <span data-i="sabName"></span></span>
+  <button class="btn ghost" id="sabClose" type="button" aria-label="Close" style="padding:10px 14px;min-height:44px;min-width:44px">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div class="quick" id="sabQuick"></div>
+  <form id="sabForm"><input id="sabInput" autocomplete="off" aria-label="Sabouna AI"><button class="btn" type="submit" data-i="send"></button></form>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=v=>String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fmt=(v,d=3)=>{if(!Number.isFinite(v))return "—";const r=(+v).toFixed(d);return parseFloat(r)===0?(0).toFixed(d):r;};
+const fmtBig=v=>{if(!Number.isFinite(v))return "—";const a=Math.abs(v);if(a>0&&a<0.001)return v.toExponential(2);if(a>=10000)return Math.round(v).toLocaleString("en-US");return fmt(v,a>=100?1:3);};
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};}
+function shuffle(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+function quantile(sorted,q){if(!sorted.length)return NaN;const p=(sorted.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return sorted[lo]+(sorted[hi]-sorted[lo])*(p-lo);}
+const median=a=>quantile(a.slice().sort((x,y)=>x-y),0.5);
+const sd=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/(a.length-1));};
+const I={
+ar:{badge:"🧠 هندسة ذكاء اصطناعي — ذكاء اصطناعي قابل للتفسير XAI",title:"مختبر تفسير نماذج الذكاء الاصطناعي",
+subtitle:"درّب ثلاثة نماذج حقيقية على بياناتك أنت (انحدار لوجستي، شجرة قرار، غابة عشوائية) ثم افتح صندوقها الأسود: أهمية التبديل، الاعتماد الجزئي PDP وICE، تفسير كل قرار محلياً، وأصغر مثال مضاد يقلب التنبؤ — مثل أدوات XAI في أمريكا وأوروبا، بالعربي.",
+credit:"المبرمج مرتضى / Programmer Mortada",dash:"لوحة التحكم الحية",
+dashSub:"تسعة مؤشرات محسوبة فعلياً من بياناتك ونماذجك المدرّبة الآن — غيّر البيانات أو الإعدادات وأعد التدريب وتتحدث كلها.",
+dataT:"البيانات",dataSub:"الصق CSV أو استورد ملفاً (فاصلة/فاصلة منقوطة/تاب، مقتبس، أرقام عربية ٠١٢٣ مقبولة). الحدود المعلنة: 5000 صف مستخدم (بعد حذف صفوف الهدف المفقود)، 60 ميزة كحد أقصى (الزائد يُقصّ ويُعلن)، ولصق/ملف حتى 5MB تقريباً. الميزات الرقمية والفئوية تُكتشف تلقائياً، الفئوية one-hot بحد 12 فئة لكل عمود والباقي «أخرى»، والمفقود يُعوَّض بوسيط/منوال مجموعة التدريب مع تقرير كامل.",
+csvLab:"الصق بيانات CSV هنا (السطر الأول عناوين الأعمدة)",
+importText:"استيراد من النص",importFile:"📂 استيراد ملف",
+sampleLoan:"🧪 عيّنة اصطناعية: موافقة قرض (تصنيف)",sampleHouse:"🧪 عيّنة اصطناعية: أسعار بيوت (انحدار)",
+targetLab:"عمود الهدف (ما نتنبأ به)",taskLab:"نوع المهمة",
+taskAuto:"تلقائي من نوع الهدف",taskCls:"تصنيف",taskReg:"انحدار",
+trainT:"تدريب النماذج الثلاثة",trainSub:"تقسيم تدريب/اختبار ببذرة قابلة للتكرار (طبقي للتصنيف فقط؛ الانحدار تقسيم عشوائي ببذرة). انحدار لوجستي بتوحيد قياس وAdam، وخطي Ridge (λ=0.01) للانحدار، شجرة قرار Gini/تباين، غابة عشوائية بأشجار bootstrap — كلها تُبنى فعلياً في متصفحك على بياناتك.",
+seedLab:"بذرة العشوائية (قابلة للتكرار)",testLab:"نسبة الاختبار %",depthLab:"عمق الشجرة الأقصى",
+treesLab:"عدد أشجار الغابة",repeatsLab:"تكرارات أهمية التبديل",modelLab:"النموذج المفسَّر",
+mForest:"غابة عشوائية",mTree:"شجرة قرار",mLinear:"انحدار لوجستي / خطي",
+trainBtn:"▶ درّب وفسّر الآن",
+globalT:"التفسير العالمي — ما الذي يقود النموذج؟",
+globalSub:"أهمية التبديل تُقاس على مجموعة الاختبار: نخلط قيم الميزة ونقيس هبوط الدرجة، بتكرارات وبذرة، مع انحراف معياري. قارنها بأهمية الشجرة الداخلية (منحازة للميزات كثيرة القيم) ومعاملات النموذج الخطي الموحّدة.",
+permT:"أهمية التبديل Permutation Importance (على الاختبار)",
+impT:"الأهمية الداخلية للشجرة والغابة (impurity) — للمقارنة",
+coefT:"معاملات النموذج الخطي الموحّدة القياس",
+corrT:"تحذيرات الارتباط العالي بين الميزات",
+pdpT:"الاعتماد الجزئي PDP وICE",
+pdpSub:"كيف يتغير تنبؤ النموذج عندما نحرّك ميزة واحدة عبر كميات (quantiles) من بيانات التدريب ونبقي الباقي كما هو؟ الخط السميك متوسط PDP والخطوط الرفيعة ICE لصفوف حقيقية من مجموعة الاختبار.",
+pdpFeatLab:"الميزة",pdpClassLab:"احتمال أي فئة؟",
+localT:"التفسير المحلي — لماذا هذا القرار لهذا الصف؟",
+localSub:"طريقة الاستبدال (occlusion): نستبدل كل ميزة بوسيط/منوال التدريب ونقيس تغيّر التنبؤ. الشريط الأخضر يدفع التنبؤ للأعلى والأحمر يخفضه — طريقة معلنة، ليست SHAP.",
+prevRow:"→ السابق",nextRow:"التالي ←",rowLab:"رقم الصف",
+cfT:"المثال المضاد Counterfactual — أصغر تغيير يقلب القرار",
+cfSub:"بحث حقيقي ضمن نطاقات بياناتك الفعلية: نبحث دائماً تغييرات ميزة واحدة وأزواج ميزتين (الأزواج مقصورة على أهم 6 ميزات وبشبكة 7 قيم لكل ميزة) ونعيد الأرخص فعلاً بينهما، بأقل كلفة معيارية (التغيير مقسوماً على المدى الربيعي IQR، والفئوية كلفتها 1). إن لم يوجد ضمن الشبكة نقول ذلك بصراحة.",
+cfThreshLab:"العتبة المطلوب عبورها (انحدار)",cfBtn:"ابحث عن أصغر مثال مضاد",
+exportT:"تصدير وسجل الأحداث",expJson:"تصدير تقرير JSON",expCsv:"تصدير الأهمية CSV",copyBtn:"نسخ ملخص",
+logT:"سجل الأحداث",howT:"طريقة الاستخدام خطوة بخطوة",
+how:["الصق CSV بياناتك ثم اضغط «استيراد من النص» (اللصق وحده لا يستورد)، أو استورد ملفاً، أو جرّب العيّنة الاصطناعية الموسومة أولاً لتتعلم الأداة.",
+"اختر عمود الهدف؛ نوع المهمة (تصنيف/انحدار) يُكتشف تلقائياً من نوعه ويمكنك تجاوزه.",
+"اضبط البذرة ونسبة الاختبار والعمق وعدد الأشجار وتكرارات أهمية التبديل واختر «النموذج المفسَّر» ثم «درّب وفسّر» — قارن النماذج الثلاثة على مجموعة الاختبار التي لم ترها. تغيير الإعدادات بعد التدريب لا يغيّر النتائج حتى تعيد التدريب (يظهر تنبيه).",
+"اقرأ أهمية التبديل: الميزة التي ينهار الأداء عند خلطها هي التي يعتمد عليها النموذج فعلاً؛ وانتبه لتحذيرات الارتباط.",
+"حرّك ميزة في PDP لترى شكل تأثيرها، اختر صفاً لتفسير قراره محلياً، ثم ابحث عن أصغر مثال مضاد يقلب قراره (للانحدار اضبط عتبة المثال المضاد المطلوب عبورها أولاً).",
+"صدّر تقرير JSON أو CSV الأهمية، واسأل صابونة AI 🔴 عن أي مؤشر أو نتيجة."],
+honest:"⚠️ بصراحة: كل الحسابات حقيقية في متصفحك، لكن حدوداً معلنة: عتبات الشجرة من حتى 24 مرشحاً كمياً (quantile) مضافاً إليها حدود القيم الفريدة حتى 48 حداً (تُعيَّن بالتساوي إن زادت) لا كل القيم، والصفوف المستخدمة حتى 5000 والميزات حتى 60، أهمية التبديل على حتى 500 صف اختبار، PDP على حتى 300 صف، والمثال المضاد بحث شبكي ضمن نطاقات البيانات لا أمثلية رياضية مضمونة. التفسير المحلي استبدال بالوسيط/المنوال وليس SHAP. الأهمية لا تعني سببية — ميزة مهمة قد تكون وكيلاً (proxy) لغيرها، خصوصاً مع ارتباط عالٍ. العيّنات الافتراضية اصطناعية موسومة بتوليد حتمي ببذرة، ليست بيانات حقيقية.",
+footNote:"مشروع حقيقي يعمل محلياً بالكامل في متصفحك — بياناتك لا تغادر جهازك (عدا سؤال عام ترسله لصابونة).",
+sabName:"صابونة AI",send:"إرسال",
+kRows:"الصفوف",kFeat:"الميزات",kTask:"نوع المهمة",kBest:"أفضل نموذج (اختبار)",kTop:"أهم ميزة (تبديل)",
+kGap:"فجوة تدريب − اختبار",kCorr:"ارتباطات عالية |r|>0.85",kSource:"مصدر البيانات",kTime:"زمن التدريب والتفسير المقاس",
+cls:"تصنيف",reg:"انحدار",classes:"فئات",encoded:"مشفّرة",trainWord:"تدريب",testWord:"اختبار",
+synthetic:"🧪 عيّنة اصطناعية",yourData:"✅ بياناتك أنت",ms:"مللي ثانية",
+sampleBanner:"🧪 البيانات الحالية عيّنة اصطناعية موسومة مولّدة ببذرة ثابتة للتجربة والتعلم — ليست بيانات حقيقية. الصق CSV بياناتك لنتائج حقيقية.",
+realBanner:"✅ هذه بياناتك أنت — كل النماذج والتفسيرات محسوبة منها فعلياً.",
+noData:"لا بيانات صالحة بعد — الصق CSV أو حمّل عيّنة.",
+verdictBest:(m,metric,v)=>`أفضل نموذج على الاختبار: <b>${m}</b> — ${metric} = <b>${v}</b>.`,
+verdictTop:(f,v)=>`أهم ميزة بأهمية التبديل: <b>${f}</b> (${v}).`,
+verdictGapWarn:"⚠️ فجوة تدريب/اختبار كبيرة: النموذج يحفظ التدريب أكثر مما يعمّم (overfitting) — جرّب عمقاً أقل أو بيانات أكثر.",
+verdictCorrWarn:n=>`⚠️ ${n} زوج ميزات بارتباط عالٍ: أهمية التبديل بينها تتقاسم وتتشوّه — فسّرها معاً لا منفردة.`,
+mModel:"النموذج",mTrain:"تدريب",mTest:"اختبار",mAcc:"دقة",mF1:"F1 (ماكرو)",mAuc:"AUC",mLog:"LogLoss",
+mR2:"R²",mRmse:"RMSE",mMae:"MAE",mOob:"OOB (خارج الحقيبة)",bestTag:"الأفضل",
+confT:"مصفوفة الارتباك على الاختبار (النموذج المفسَّر) — الصفوف فعلي، الأعمدة متنبأ",
+permNote:(r,n,base,metric)=>`تكرارات: ${r} · صفوف التقييم: ${n} من الاختبار · الدرجة الأساسية قبل الخلط (${metric}): ${base}. الشريط المتباعد حول الصفر = متوسط هبوط الدرجة بإشارته، والخط الأصفر = الفترة الموقعة [المتوسط − الانحراف، المتوسط + الانحراف]. قيمة سالبة تعني أن الخلط حسّن الدرجة صدفة (ميزة غير مفيدة). ⚠ = ميزة في زوج ارتباط عالٍ.`,
+impNote:"الأهمية الداخلية (انخفاض الشوائب impurity) سريعة لكنها منحازة للميزات الرقمية كثيرة القيم الفريدة وللميزات المرتبطة — لهذا نقارنها بأهمية التبديل ولا نعتمدها وحدها.",
+coefNoteCls:"معامل موجب = زيادة الميزة (بانحراف معياري واحد) ترفع احتمال الفئة. المقارنة العادلة لأن الميزات موحّدة القياس قبل التدريب.",
+coefNoteReg:"نموذج Ridge خطي (λ=0.01). معامل موجب = زيادة الميزة (بانحراف معياري واحد) ترفع القيمة المتنبأة. المقارنة العادلة لأن الميزات موحّدة القياس قبل التدريب.",
+coefFeat:"الميزة المشفّرة",coefVal:"المعامل",
+corrNone:"لا أزواج ميزات رقمية بارتباط خطي |r| > 0.85 في بيانات التدريب (فحصنا الارتباط الخطي الرقمي فقط؛ الارتباطات الفئوية/غير الخطية لم تُفحص، فقد تشوّه الأهمية رغم ذلك).",
+corrPair:(a,b,r)=>`${a} ↔ ${b}: ‏r = ${r}`,
+pdpYCls:c=>`متوسط احتمال الفئة «${c}»`,pdpYReg:"متوسط القيمة المتنبأة",
+pdpNote:(n,feat)=>`PDP محسوب على ${n} صفاً من الاختبار؛ شبكة القيم كميات من بيانات التدريب لميزة «${feat}» (ليست كل القيم الفعلية). خطوط ICE لصفوف حقيقية (حتى 25) — تباعدها يعني تفاعلات مع ميزات أخرى.`,
+pdpCatNote:(n,feat)=>`ميزة فئوية: متوسط التنبؤ عند تعيين كل فئة لـ«${feat}» على ${n} صف اختبار، مع عدد الصفوف الفعلية لكل فئة في التدريب.`,
+pdpMean:"PDP (المتوسط)",pdpIce:"ICE (صفوف حقيقية)",
+localActual:"الفعلي",localPred:"المتنبأ",localProb:"الاحتمالات",localInTest:"هذا الصف من مجموعة الاختبار (لم يره النموذج)",localInTrain:"هذا الصف من مجموعة التدريب",
+localBase:c=>`الأساس: احتمال الفئة المتنبأة «${c}»`,localBaseReg:"الأساس: القيمة المتنبأة",
+localNote:"المساهمة = التنبؤ الأصلي − التنبؤ بعد استبدال الميزة بوسيط/منوال التدريب. موجب = الميزة الحالية تدفع التنبؤ للأعلى مقارنة بالمعتاد.",
+cfNone:"لم يوجد مثال مضاد ضمن شبكة البحث ونطاقات البيانات الفعلية (ميزة واحدة، وأزواج مقصورة على أهم 6 ميزات بشبكة 7 قيم). القرار ثابت نسبياً لهذا الصف — أو يحتاج تغييراً أكبر/خارج النطاق المشاهد.",
+cfFound:(cost,from,to)=>`وجدنا مثالاً مضاداً بكلفة معيارية ${cost}: التنبؤ ينتقل من «${from}» إلى «${to}» بهذه التغييرات فقط:`,
+cfChange:(f,oldV,newV)=>`${f}: ${oldV} ← ${newV}`,
+cfNote:"الكلفة = |التغيير| ÷ المدى الربيعي IQR للرقمية (إن كان IQR صفراً استخدمنا مدى التدريب الكلي بدلاً منه، وإن كان المدى صفراً أيضاً فالمقياس 1)، و1 للفئوية. بحثنا المفردة والأزواج معاً وأعدنا الأرخص فعلاً؛ الأزواج مقصورة على أهم 6 ميزات بشبكة 7 قيم. البحث شبكي على قيم فعلية من البيانات (كميات)، فهو أصغر ما وُجد في الشبكة لا ضمان أمثلية عالمية. تغيير ميزة في الواقع قد يكون مستحيلاً أو غير أخلاقي (عمر، جنس…) — المثال المضاد شرح للنموذج لا توصية.",
+repRows:(n,tr,te)=>`الصفوف المستخدمة: <b>${n}</b> (تدريب ${tr} · اختبار ${te})`,
+repDropped:n=>`صفوف حُذفت لهدف مفقود: <b>${n}</b>`,
+repTrimmed:n=>`⚠️ تجاوز حد 5000 صف مستخدم (بعد حذف الهدف المفقود) — قُلّص إلى أول 5000 صف صالح (حُذف ${n}).`,
+repTarget:(name,task,extra)=>`الهدف: <b>${name}</b> — ${task}${extra}`,
+repFeat:(name,type,miss,extra)=>`${name}: ${type}، مفقود ${miss}${extra}`,
+numeric:"رقمية",categorical:"فئوية",categories:"فئات",otherCat:"أخرى",
+repImpute:"التعويض: وسيط (رقمية) / منوال (فئوية) من مجموعة التدريب فقط، والترميز one-hot بحد 12 فئة.",
+repConst:"⚠️ ميزات ثابتة (قيمة واحدة) لا تفيد النموذج: ",
+errFewRows:"يلزم 20 صفاً صالحاً على الأقل للتدريب والاختبار بصدق.",
+errOneClass:"الهدف فيه فئة واحدة فقط — لا شيء يُتعلَّم. اختر عمود هدف آخر.",
+errManyClasses:n=>`الهدف فيه ${n} فئة (الحد 20 للتصنيف) — اختر «انحدار» إن كان رقمياً أو عموداً آخر.`,
+errRegTarget:"وضع الانحدار يحتاج هدفاً رقمياً — هذا العمود غير رقمي.",
+errNoFeat:"لا ميزات: يلزم عمودان على الأقل (هدف + ميزة).",
+errParse:"تعذّر فهم CSV — تحقق من العناوين والفواصل.",
+errFileBig:"الملف أكبر من 5MB.",errFile:"تعذّرت قراءة الملف.",
+imported:n=>`استُوردت ${n} صفاً`,badRows:n=>`(${n} سطراً بعدد أعمدة مختلف قُلّص/مُدّد)`,
+trained:(ms)=>`دُرّبت النماذج الثلاثة وفُسّرت في ${ms} مللي ثانية ✓`,
+copied:"نُسخ الملخص ✓",copyFail:"تعذّر النسخ التلقائي — انسخ يدوياً:",downloaded:"نُزّل الملف ✓",
+copySummary:p=>{const L=I.ar,mn=k=>k==="forest"?L.mForest:k==="tree"?L.mTree:L.mLinear;
+ return (p.sample?L.synthetic+"\n":"")+`${L.title} — ${L.credit}\n${L.sourceWord}: ${p.sample?L.synthetic:L.yourData}\n${L.kTask}: ${p.task==="classification"?L.cls:L.reg} · ${L.kRows}: ${p.rows}\n${L.kBest}: ${p.best?mn(p.best)+" ("+(p.task==="classification"?L.mAcc:L.mR2)+" "+fmt(p.bestMetric)+")":L.noBest}\n${L.explainedWord}: ${mn(p.sel)}\n`+(p.topName?`${L.kTop}: ${p.topName} (Δ ${fmt(p.topMean)} ± ${fmt(p.topSd)})\n`:"")+"https://murtaza-omr.github.io/ai-explainability-lab/";},
+logInit:"بدأ المختبر بالعيّنة الاصطناعية الموسومة (قرض) ودُرّبت النماذج",
+logImport:"استُوردت بيانات المستخدم",logSampleLoan:"حُمّلت عيّنة القرض الاصطناعية الموسومة",
+logSampleHouse:"حُمّلت عيّنة البيوت الاصطناعية الموسومة",logTrain:"أُعيد التدريب والتفسير",
+logTarget:"غُيّر عمود الهدف/نوع المهمة وأُعيد التدريب",logModel:"غُيّر النموذج المفسَّر",
+logCf:"بُحث عن مثال مضاد",logExport:"صُدّر تقرير",
+training:"جارٍ التدريب والتفسير…",staleSettings:"⚠️ غيّرت الإعدادات بعد التدريب — المعروض بنتائج التدريب السابق؛ اضغط «درّب وفسّر» لتطبيقها.",
+errConstTarget:"الهدف ثابت (قيمة واحدة) — لا تباين يُتعلَّم ولا R² معرّف. اختر عمود هدف آخر.",
+errEmptySplit:"مجموعة الاختبار فارغة (مثلاً كل فئة بصف واحد) — لا يمكن التقييم بصدق. أضف صفوفاً أو ادمج الفئات النادرة.",
+errNoUsableFeat:"كل الميزات بلا قيم في مجموعة التدريب — لا شيء يُتعلَّم منه.",
+warnDroppedFeat:names=>`⚠️ ميزات أُسقطت لأن كل قيم تدريبها مفقودة (لا وسيط/منوال ممكن): ${names}`,
+warnAbsentTest:names=>`⚠️ فئات غائبة عن مجموعة الاختبار (صف واحد غالباً) فلا تُقيَّم هناك: ${names}`,
+warnNearConst:"⚠️ الهدف شبه ثابت (تباين ضئيل جداً نسبة لقيمه) — R² قد يكون غير معرّف أو مضلّلاً؛ ركّز على RMSE/MAE.",
+repTrimmedCols:(n,cap)=>`⚠️ تجاوز حد ${cap} ميزة — قُصّت ${n} ميزة زائدة ولم تُستخدم.`,
+repScanTrimmed:n=>`⚠️ تجاوز حد المسح 20000 صف مخزّن — ${n} صفاً إضافياً عُدّ ولم يُخزَّن/يُستخدم.`,
+repConverted:n=>` (منها ${n} غير رقمية حُوّلت لمفقودة وعُوّضت)`,
+pasteTooBig:"النص الملصق أكبر من حد 5MB تقريباً — قلّصه أو استورد ملفاً أصغر. المعروض حالياً هو السابق.",
+emptyPaste:"النص فارغ — لم يُستورد شيء؛ المعروض حالياً هو البيانات/النتائج السابقة.",
+importedUsed:(used,total)=>`استُخدمت ${used} صفاً من ${total} صفاً مستورداً`,
+cfThreshUsed:v=>`العتبة المستخدمة: ${v}`,
+pdpNoVals:"لا قيم تدريب لهذه الميزة (كلها مفقودة/أُسقطت) — لا PDP ممكن.",
+pdpTrend:(dir,first,last)=>`اتجاه PDP نصياً: ${dir} (من ${first} عند أدنى قيمة شبكة إلى ${last} عند أعلاها).`,
+pdpUp:"يرتفع عموماً",pdpDown:"ينخفض عموماً",pdpFlat:"شبه ثابت",
+pdpUnseen:n=>`⚠️ ${n} صف اختبار بقيمة فئة لم تُرَ في التدريب — عوملت كـ«أخرى»/بلا فئة مشفّرة.`,
+localAfter:"التنبؤ بعد الاستبدال",localReplace:"يُستبدل بـ",
+coefTop:(n,total)=>`يعرض أعلى ${n} من ${total} ميزة مشفّرة حسب |المعامل|.`,
+corrInsufficient:n=>`⚠️ ${n} زوج ميزات لم يُفحص لقلة الصفوف المشتركة غير المفقودة (<10) أو ثبات إحداها.`,
+tableRegion:"جدول قابل للتمرير",closeLabel:"إغلاق",explainedWord:"النموذج المفسَّر",sourceWord:"المصدر",
+noBest:"لا يمكن إعلان أفضل نموذج: المقياس الأساسي غير معرّف (NaN) لكل النماذج على الاختبار — راجع البيانات/الهدف.",
+dashErrorNote:"لوحة التحكم: لا نتائج صالحة حالياً (المؤشرات التسعة فارغة حتى ينجح تدريب).",
+permDropped:"أُسقطت (لا قيم تدريب)",
+sabHi:"أهلاً! أنا صابونة AI 🔴 اسألني: ما أهم ميزة؟ لماذا هذا القرار؟ ما أهمية التبديل؟ أو أي سؤال عام.",
+sabPlaceholder:"اسأل صابونة AI…",thinking:"صابونة تفكّر…",
+quick:["ما هذا المشروع؟","ما أهم ميزة؟","اشرح مؤشرات اللوحة","كيف أستخدمه؟"],
+unavailable:"تعذّر الوصول لخادم صابونة الآن — جرّب بعد قليل. (أسئلة المشروع أجيب عنها محلياً دائماً.)"},
+en:{badge:"🧠 AI Engineering — Explainable AI (XAI)",title:"Explainable AI Lab",
+subtitle:"Train three real models on your own data (logistic regression, decision tree, random forest), then open the black box: permutation importance, partial dependence + ICE, per-decision local explanations, and the smallest counterfactual that flips a prediction — like US/European XAI tools, in Arabic and English.",
+credit:"Programmer Mortada / المبرمج مرتضى",dash:"Live Dashboard",
+dashSub:"Nine indicators computed live from your data and the models just trained — change the data or settings, retrain, and they all update.",
+dataT:"Data",dataSub:"Paste CSV or import a file (comma/semicolon/tab, quoted fields, Arabic numerals ٠١٢٣ accepted). Declared caps: 5000 rows used (after dropping missing-target rows), at most 60 features (extras trimmed and declared), paste/file up to about 5MB. Numeric/categorical features are detected automatically, categoricals one-hot encoded with a 12-category cap per column (rest = “other”), missing values imputed with train median/mode with a full report.",
+csvLab:"Paste CSV data here (first row = column headers)",
+importText:"Import from text",importFile:"📂 Import file",
+sampleLoan:"🧪 Synthetic sample: loan approval (classification)",sampleHouse:"🧪 Synthetic sample: house prices (regression)",
+targetLab:"Target column (what we predict)",taskLab:"Task type",
+taskAuto:"Automatic from target type",taskCls:"Classification",taskReg:"Regression",
+trainT:"Train the three models",trainSub:"Train/test split with a reproducible seed (stratified for classification only; regression uses a seeded random split). Logistic regression with standardisation + Adam, Ridge linear (λ=0.01) for regression, Gini/variance decision tree, bootstrap random forest — all really built in your browser on your data.",
+seedLab:"Random seed (reproducible)",testLab:"Test %",depthLab:"Max tree depth",
+treesLab:"Forest trees",repeatsLab:"Permutation repeats",modelLab:"Model to explain",
+mForest:"Random forest",mTree:"Decision tree",mLinear:"Logistic / linear regression",
+trainBtn:"▶ Train & explain now",
+globalT:"Global explanation — what drives the model?",
+globalSub:"Permutation importance is measured on the test set: shuffle a feature's values and measure the score drop, with repeats, a seed, and standard deviation. Compare it with the tree's internal importance (biased toward many-valued features) and the standardised linear coefficients.",
+permT:"Permutation Importance (on test set)",
+impT:"Tree & forest internal (impurity) importance — for comparison",
+coefT:"Standardised linear-model coefficients",
+corrT:"High-correlation warnings between features",
+pdpT:"Partial Dependence (PDP) & ICE",
+pdpSub:"How does the prediction change when we move one feature across quantiles of the training data and keep the rest as-is? The thick line is the PDP average; thin lines are ICE for real test rows.",
+pdpFeatLab:"Feature",pdpClassLab:"Probability of which class?",
+localT:"Local explanation — why this decision for this row?",
+localSub:"Occlusion method: replace each feature with the train median/mode and measure the prediction change. Green pushes the prediction up, red pulls it down — a declared method, not SHAP.",
+prevRow:"← Previous",nextRow:"Next →",rowLab:"Row number",
+cfT:"Counterfactual — smallest change that flips the decision",
+cfSub:"A real search inside your data's actual ranges: we always search single-feature changes and two-feature pairs (pairs limited to the top 6 features on a 7-value grid) and return the truly cheapest of both, at minimum normalised cost (change ÷ IQR; categorical change costs 1). If none exists in the grid, we say so honestly.",
+cfThreshLab:"Threshold to cross (regression)",cfBtn:"Find smallest counterfactual",
+exportT:"Export & Event Log",expJson:"Export JSON report",expCsv:"Export importance CSV",copyBtn:"Copy summary",
+logT:"Event log",howT:"How to use, step by step",
+how:["Paste your CSV then press “Import from text” (pasting alone does not import), or import a file, or try the labelled synthetic sample first to learn the tool.",
+"Pick the target column; the task type (classification/regression) is detected automatically and can be overridden.",
+"Set the seed, test %, depth, tree count and permutation repeats, choose the “Model to explain”, then “Train & explain” — compare the three models on the unseen test set. Changing settings after training does not change results until you retrain (a notice appears).",
+"Read permutation importance: the feature whose shuffling collapses performance is what the model truly relies on; heed correlation warnings.",
+"Move a feature in PDP to see the shape of its effect, pick a row to explain its decision locally, then find the smallest counterfactual that flips it (for regression, set the counterfactual threshold to cross first).",
+"Export the JSON report or importance CSV, and ask Sabouna AI 🔴 about any indicator or result."],
+honest:"⚠️ Honestly: every calculation is real in your browser, with declared limits: tree thresholds come from up to 24 quantile candidates plus unique-value boundaries up to a cap of 48 (evenly sampled if more), not every value; rows used up to 5000 and features up to 60, permutation importance uses up to 500 test rows, PDP up to 300 rows, and the counterfactual is a grid search inside observed ranges, not a guaranteed mathematical optimum. Local explanation is median/mode occlusion, not SHAP. Importance is not causation — an important feature may be a proxy for another, especially under high correlation. Default samples are labelled synthetic, generated deterministically from a seed, not real data.",
+footNote:"A real project running fully locally in your browser — your data never leaves your device (except a general question you send to Sabouna).",
+sabName:"Sabouna AI",send:"Send",
+kRows:"Rows",kFeat:"Features",kTask:"Task type",kBest:"Best model (test)",kTop:"Top feature (permutation)",
+kGap:"Train − test gap",kCorr:"High correlations |r|>0.85",kSource:"Data source",kTime:"Measured train+explain time",
+cls:"Classification",reg:"Regression",classes:"classes",encoded:"encoded",trainWord:"train",testWord:"test",
+synthetic:"🧪 Synthetic sample",yourData:"✅ Your own data",ms:"ms",
+sampleBanner:"🧪 Current data is a labelled synthetic sample generated from a fixed seed for learning — not real data. Paste your own CSV for real results.",
+realBanner:"✅ This is your own data — every model and explanation is really computed from it.",
+noData:"No valid data yet — paste CSV or load a sample.",
+verdictBest:(m,metric,v)=>`Best model on test: <b>${m}</b> — ${metric} = <b>${v}</b>.`,
+verdictTop:(f,v)=>`Top feature by permutation importance: <b>${f}</b> (${v}).`,
+verdictGapWarn:"⚠️ Large train/test gap: the model memorises training more than it generalises (overfitting) — try a shallower depth or more data.",
+verdictCorrWarn:n=>`⚠️ ${n} feature pair(s) with high correlation: their permutation importance is shared and distorted — interpret them together, not alone.`,
+mModel:"Model",mTrain:"Train",mTest:"Test",mAcc:"Accuracy",mF1:"F1 (macro)",mAuc:"AUC",mLog:"LogLoss",
+mR2:"R²",mRmse:"RMSE",mMae:"MAE",mOob:"OOB (out-of-bag)",bestTag:"best",
+confT:"Confusion matrix on test (explained model) — rows actual, columns predicted",
+permNote:(r,n,base,metric)=>`Repeats: ${r} · evaluation rows: ${n} from test · baseline score before shuffling (${metric}): ${base}. Diverging bar around zero = signed mean score drop, yellow tick = the signed interval [mean − sd, mean + sd]. A negative value means shuffling improved the score by chance (useless feature). ⚠ = feature in a high-correlation pair.`,
+impNote:"Internal impurity importance is fast but biased toward numeric features with many unique values and toward correlated features — that is why we compare it with permutation importance and never rely on it alone.",
+coefNoteCls:"Positive coefficient = increasing the feature (by one standard deviation) raises the class probability. Fair comparison because features are standardised before training.",
+coefNoteReg:"Ridge linear model (λ=0.01). Positive coefficient = increasing the feature (by one standard deviation) raises the predicted value. Fair comparison because features are standardised before training.",
+coefFeat:"Encoded feature",coefVal:"Coefficient",
+corrNone:"No numeric feature pairs with linear |r| > 0.85 in the training data (we checked numeric linear correlation only; categorical/non-linear associations were not checked and could still distort importance).",
+corrPair:(a,b,r)=>`${a} ↔ ${b}: r = ${r}`,
+pdpYCls:c=>`Mean probability of class “${c}”`,pdpYReg:"Mean predicted value",
+pdpNote:(n,feat)=>`PDP computed on ${n} test rows; grid values are quantiles of “${feat}” from the training data (not every actual value). ICE lines are real rows (up to 25) — their spread means interactions with other features.`,
+pdpCatNote:(n,feat)=>`Categorical feature: mean prediction when setting each category of “${feat}” on ${n} test rows, with actual train counts per category.`,
+pdpMean:"PDP (average)",pdpIce:"ICE (real rows)",
+localActual:"Actual",localPred:"Predicted",localProb:"Probabilities",localInTest:"This row is from the test set (unseen by the model)",localInTrain:"This row is from the training set",
+localBase:c=>`Baseline: probability of predicted class “${c}”`,localBaseReg:"Baseline: predicted value",
+localNote:"Contribution = original prediction − prediction after replacing the feature with the train median/mode. Positive = the current value pushes the prediction up versus typical.",
+cfNone:"No counterfactual found within the search grid and the data's actual ranges (single features, plus pairs limited to the top 6 features on a 7-value grid). This row's decision is relatively stable — or needs a larger / out-of-observed-range change.",
+cfFound:(cost,from,to)=>`Found a counterfactual with normalised cost ${cost}: prediction moves from “${from}” to “${to}” with only these changes:`,
+cfChange:(f,oldV,newV)=>`${f}: ${oldV} → ${newV}`,
+cfNote:"Cost = |change| ÷ IQR for numeric (if IQR is 0 we used the full training range instead, and if that is also 0 the scale is 1), 1 for categorical. We searched singles and pairs together and returned the truly cheapest; pairs are limited to the top 6 features on a 7-value grid. The search is a grid over actual data values (quantiles), so this is the smallest found in the grid, not a guaranteed global optimum. Changing a feature in reality may be impossible or unethical (age, gender…) — a counterfactual explains the model, it is not advice.",
+repRows:(n,tr,te)=>`Rows used: <b>${n}</b> (train ${tr} · test ${te})`,
+repDropped:n=>`Rows dropped for missing target: <b>${n}</b>`,
+repTrimmed:n=>`⚠️ Over the 5000-rows-used cap (after dropping missing targets) — trimmed to the first 5000 valid rows (dropped ${n}).`,
+repTarget:(name,task,extra)=>`Target: <b>${name}</b> — ${task}${extra}`,
+repFeat:(name,type,miss,extra)=>`${name}: ${type}, missing ${miss}${extra}`,
+numeric:"numeric",categorical:"categorical",categories:"categories",otherCat:"other",
+repImpute:"Imputation: median (numeric) / mode (categorical) from the training set only; one-hot capped at 12 categories.",
+repConst:"⚠️ Constant features (single value) cannot help the model: ",
+errFewRows:"At least 20 valid rows are needed to train and test honestly.",
+errOneClass:"The target has only one class — nothing to learn. Pick another target column.",
+errManyClasses:n=>`The target has ${n} classes (classification cap 20) — choose “Regression” if it is numeric, or another column.`,
+errRegTarget:"Regression mode needs a numeric target — this column is not numeric.",
+errNoFeat:"No features: at least two columns are needed (target + feature).",
+errParse:"Could not parse the CSV — check headers and delimiters.",
+errFileBig:"File is larger than 5MB.",errFile:"Could not read the file.",
+imported:n=>`Imported ${n} rows`,badRows:n=>`(${n} rows with a different column count were trimmed/padded)`,
+trained:(ms)=>`Three models trained and explained in ${ms} ms ✓`,
+copied:"Summary copied ✓",copyFail:"Automatic copy failed — copy manually:",downloaded:"File downloaded ✓",
+copySummary:p=>{const L=I.en,mn=k=>k==="forest"?L.mForest:k==="tree"?L.mTree:L.mLinear;
+ return (p.sample?L.synthetic+"\n":"")+`${L.title} — ${L.credit}\n${L.sourceWord}: ${p.sample?L.synthetic:L.yourData}\n${L.kTask}: ${p.task==="classification"?L.cls:L.reg} · ${L.kRows}: ${p.rows}\n${L.kBest}: ${p.best?mn(p.best)+" ("+(p.task==="classification"?L.mAcc:L.mR2)+" "+fmt(p.bestMetric)+")":L.noBest}\n${L.explainedWord}: ${mn(p.sel)}\n`+(p.topName?`${L.kTop}: ${p.topName} (Δ ${fmt(p.topMean)} ± ${fmt(p.topSd)})\n`:"")+"https://murtaza-omr.github.io/ai-explainability-lab/";},
+logInit:"Lab started with the labelled synthetic sample (loan) and models trained",
+logImport:"Imported user data",logSampleLoan:"Loaded the labelled synthetic loan sample",
+logSampleHouse:"Loaded the labelled synthetic house sample",logTrain:"Retrained and re-explained",
+logTarget:"Target/task changed and retrained",logModel:"Explained model changed",
+logCf:"Searched for a counterfactual",logExport:"Exported a report",
+training:"Training & explaining…",staleSettings:"⚠️ Settings changed after training — showing the previous training results; press “Train & explain” to apply them.",
+errConstTarget:"The target is constant (single value) — no variance to learn and R² is undefined. Pick another target column.",
+errEmptySplit:"The test set is empty (e.g. every class has one row) — honest evaluation is impossible. Add rows or merge rare classes.",
+errNoUsableFeat:"Every feature has no training values — nothing to learn from.",
+warnDroppedFeat:names=>`⚠️ Features dropped because all their training values are missing (no median/mode possible): ${names}`,
+warnAbsentTest:names=>`⚠️ Classes absent from the test set (often a single row) and not evaluated there: ${names}`,
+warnNearConst:"⚠️ The target is near-constant (tiny variance relative to its values) — R² may be undefined or misleading; focus on RMSE/MAE.",
+repTrimmedCols:(n,cap)=>`⚠️ Over the ${cap}-feature cap — ${n} extra feature(s) trimmed and not used.`,
+repScanTrimmed:n=>`⚠️ Over the 20000-stored-rows scan cap — ${n} further row(s) counted but not stored/used.`,
+repConverted:n=>` (including ${n} non-numeric converted to missing and imputed)`,
+pasteTooBig:"Pasted text is over the ~5MB cap — trim it or import a smaller file. What is shown is the previous data.",
+emptyPaste:"Empty text — nothing imported; what is shown is the previous data/results.",
+importedUsed:(used,total)=>`Used ${used} of ${total} imported rows`,
+cfThreshUsed:v=>`Threshold used: ${v}`,
+pdpNoVals:"This feature has no training values (all missing / dropped) — no PDP possible.",
+pdpTrend:(dir,first,last)=>`PDP direction in text: ${dir} (from ${first} at the lowest grid value to ${last} at the highest).`,
+pdpUp:"generally rises",pdpDown:"generally falls",pdpFlat:"roughly flat",
+pdpUnseen:n=>`⚠️ ${n} test row(s) have a category unseen in training — treated as “other”/no encoded category.`,
+localAfter:"prediction after replacement",localReplace:"replaced with",
+coefTop:(n,total)=>`Showing the top ${n} of ${total} encoded features by |coefficient|.`,
+corrInsufficient:n=>`⚠️ ${n} feature pair(s) not checked: too few shared non-missing rows (<10) or a constant feature.`,
+tableRegion:"Scrollable table",closeLabel:"Close",explainedWord:"Explained model",sourceWord:"Source",
+noBest:"No best model can be declared: the primary metric is undefined (NaN) for every model on the test set — check the data/target.",
+dashErrorNote:"Dashboard: no valid results right now (all nine indicators empty until a training succeeds).",
+permDropped:"dropped (no training values)",
+sabHi:"Hi! I am Sabouna AI 🔴 Ask me: what is the top feature? Why this decision? What is permutation importance? Or any general question.",
+sabPlaceholder:"Ask Sabouna AI…",thinking:"Sabouna is thinking…",
+quick:["What is this project?","What is the top feature?","Explain the dashboard","How do I use it?"],
+unavailable:"Sabouna's server is unreachable right now — try again shortly. (Project questions are always answered locally.)"}
+};
+let lang="ar";try{const _l=localStorage.getItem("xai-lang");if(_l==="ar"||_l==="en")lang=_l;}catch(e){}
+const t=()=>I[lang];
+const MODEL_KEYS=["linear","tree","forest"];
+const modelName=k=>k==="forest"?t().mForest:k==="tree"?t().mTree:t().mLinear;
+let logEntries=[];
+function renderLog(){$("#log").innerHTML=logEntries.map(e=>{
+ const time=new Date(e.at).toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB");
+ const msg=typeof t()[e.key]==="string"?t()[e.key]:e.key;
+ return "<li>"+esc(time+" — "+msg)+"</li>";}).join("");}
+function log(key){logEntries.unshift({key,at:Date.now()});logEntries=logEntries.slice(0,30);renderLog();}
+/* status messages stored as keys so they follow language switches */
+const MSG={};
+function setStatus(id,key,params){MSG[id]={key,params:params||[]};renderStatus();}
+/* composite status: parts are {key,params} (re-translated on language switch)
+   or {text} for language-neutral separators only (" ", "\n") */
+function setStatusParts(id,parts){MSG[id]={parts};renderStatus();}
+/* snapshot the current dataset error as key+params so it follows language */
+function setStatusError(id){if(S.error)setStatus(id,S.error,[...S.errorParams]);
+ else setStatus(id,"noData");}
+function clearStatus(id){delete MSG[id];const el=$("#"+id);if(el)el.textContent="";}
+function renderStatus(){Object.keys(MSG).forEach(id=>{const el=$("#"+id);if(!el)return;
+ const m=MSG[id];
+ const one=pt=>{if(pt.text!==undefined)return pt.text;
+  const v=t()[pt.key];return typeof v==="function"?v(...(pt.params||[])):(v||"");};
+ el.textContent=m.parts?m.parts.map(one).join(""):one(m);});}
+const sep=()=>lang==="ar"?"، ":", ";
+/* ================= Data parsing ================= */
+const MISSING=new Set(["","na","n/a","null","none","?","-","nan","nil","غير متوفر","infinity","+infinity","-infinity","inf","+inf","-inf","∞","-∞","+∞"]);
+const isMissing=s=>MISSING.has(String(s).trim().toLowerCase());
+function normDigits(s){return String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+ .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/٬/g,"");}
+function parseNum(s,delim){let v=normDigits(s).trim().replace(/\s+/g,"");
+ if(delim&&delim!==","&&/^[+-]?\d+,\d+$/.test(v))v=v.replace(",",".");
+ if(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v)){const n=parseFloat(v);return Number.isFinite(n)?n:NaN;}
+ return NaN;}
+function detectDelim(text){
+ /* count delimiters outside quotes in the first logical record */
+ const counts={",":0,";":0,"\t":0};let q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"')i++;else q=false;}}
+  else if(c==='"')q=true;
+  else if(c==="\n"||c==="\r")break;
+  else if(c in counts)counts[c]++;}
+ return Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];}
+const ROW_SCAN_CAP=20000,COL_SCAN_CAP=201;
+function parseRecords(text,delim){
+ /* RFC4180: quoted fields may contain delimiters, escaped quotes and newlines.
+    Stores at most ROW_SCAN_CAP records but counts the rest (declared scan cap). */
+ const records=[];let total=0,field="",row=[],q=false,fieldQuoted=false,rowStarted=false;
+ const pushField=()=>{row.push(fieldQuoted?field:field.trim());field="";fieldQuoted=false;};
+ const pushRow=()=>{pushField();
+  if(!(row.length===1&&row[0].trim()==="")){total++;if(records.length<ROW_SCAN_CAP)records.push(row);}
+  row=[];rowStarted=false;};
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){
+   if(c==='"'){if(text[i+1]==='"'){field+='"';i++;}else q=false;}
+   else if(c==="\r"){field+="\n";if(text[i+1]==="\n")i++;}
+   else field+=c;
+  }else if(c==='"'&&field.trim()===""){q=true;field="";fieldQuoted=true;rowStarted=true;}
+  else if(c===delim){pushField();rowStarted=true;}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;pushRow();}
+  else{field+=c;rowStarted=true;}}
+ if(q||rowStarted||field!==""||row.length)pushRow();
+ return{records,total};}
+function parseCSV(text){
+ const clean=String(text).replace(/^\ufeff/,"");
+ if(!clean.trim())return null;
+ const delim=detectDelim(clean);
+ const{records:rowsAll,total}=parseRecords(clean,delim);
+ if(!rowsAll.length)return null;
+ let headers,rows,totalRows;
+ const firstRowNumeric=rowsAll[0].every(v=>isMissing(v)||Number.isFinite(parseNum(v,delim)));
+ if(firstRowNumeric&&rowsAll.length>1){headers=rowsAll[0].map((_,i)=>"f"+(i+1));rows=rowsAll;totalRows=total;}
+ else{headers=rowsAll[0].map((h,i)=>(h&&h.trim())||("col"+(i+1)));rows=rowsAll.slice(1);totalRows=Math.max(0,total-1);}
+ let colTrimmed=0;
+ if(headers.length>COL_SCAN_CAP){colTrimmed=headers.length-COL_SCAN_CAP;
+  headers=headers.slice(0,COL_SCAN_CAP);rows=rows.map(r=>r.slice(0,COL_SCAN_CAP));}
+ /* truly unique headers even for a,a,a_2 collisions */
+ const used=new Set();
+ headers=headers.map(h=>{let name=h,k=2;
+  while(used.has(name)){name=h+"_"+k;k++;}
+  used.add(name);return name;});
+ let bad=0;
+ rows=rows.map(r=>{if(r.length!==headers.length)bad++;
+  return headers.map((_,i)=>r[i]!==undefined?String(r[i]).trim():"");});
+ return{headers,rows,delim,bad,totalRows,scanTrimmed:Math.max(0,totalRows-rows.length),colTrimmed};}
+/* ================= Synthetic samples (labelled, seeded) ================= */
+function gauss(rng){let u=0,v=0;while(!u)u=rng();while(!v)v=rng();
+ return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const sigmoid=z=>1/(1+Math.exp(-clamp(z,-35,35)));
+function sampleLoan(){const rng=mulberry32(20261223);const rows=[];
+ const edu=["HighSchool","Bachelor","Master","PhD"],hou=["Rent","Own","Mortgage"];
+ for(let i=0;i<420;i++){
+  const age=Math.round(21+rng()*44);
+  const income=Math.round(clamp(2600+age*55+gauss(rng)*1900,900,16000));
+  const credit=Math.round(clamp(640+income/90+gauss(rng)*55,480,850));
+  const debt=+clamp(0.32+gauss(rng)*0.16,0.02,0.78).toFixed(2);
+  const years=Math.round(clamp(age-22-rng()*8,0,38));
+  const dep=Math.floor(rng()*rng()*6);
+  const e=edu[Math.min(3,Math.floor(rng()*rng()*4.4))],h=hou[Math.floor(rng()*3)];
+  const eduBonus={HighSchool:0,Bachelor:0.45,Master:0.8,PhD:1.0}[e];
+  const z=-10.4+0.016*credit+0.00017*income-4.6*debt+0.06*years+eduBonus-0.32*dep+(h==="Own"?0.4:0);
+  const approved=rng()<sigmoid(z)?1:0;
+  const miss=rng()<0.03?"":String(income);
+  rows.push([String(age),miss,String(credit),String(debt),String(years),String(dep),e,h,String(approved)]);}
+ return{headers:["age","income","credit_score","debt_ratio","years_employed","dependents","education","housing","approved"],rows,delim:","};}
+function sampleHouse(){const rng=mulberry32(777);const rows=[];
+ const hood=["Center","Suburb","Riverside","OldTown"];
+ const bonus={Center:52000,Suburb:12000,Riverside:38000,OldTown:-8000};
+ for(let i=0;i<380;i++){
+  const area=Math.round(clamp(115+gauss(rng)*62,38,340));
+  const rooms=clamp(Math.round(area/38+gauss(rng)*0.8),1,9);
+  const ageY=Math.round(clamp(24+gauss(rng)*17,0,75));
+  const dist=+clamp(7+gauss(rng)*5.5,0.4,28).toFixed(1);
+  const bath=clamp(Math.round(rooms/2.4+gauss(rng)*0.5),1,5);
+  const nb=hood[Math.floor(rng()*4)];
+  const price=Math.round(clamp(24000+area*1420+rooms*6800-ageY*880-dist*4300+bath*9200+bonus[nb]+gauss(rng)*17000,18000,1200000));
+  rows.push([String(area),String(rooms),String(ageY),String(dist),String(bath),nb,String(price)]);}
+ return{headers:["area_m2","rooms","age_years","distance_center_km","bathrooms","neighborhood","price"],rows,delim:","};}
+/* ================= State & dataset building ================= */
+const S={raw:null,source:"sample",sampleKind:"loan",targetIdx:0,taskMode:"auto",task:null,
+ classes:[],featureCols:[],defs:[],encCols:[],rawX:[],y:[],rowIdx:[],X:[],
+ trainIdx:[],testIdx:[],models:{},metrics:{},best:null,selModel:"forest",
+ perm:null,permModel:null,corr:[],corrInfo:{insufficient:0},localPos:0,cf:null,trainMs:null,report:null,
+ error:null,errorParams:[],trainedCfg:null,activeCfg:null,busy:false,noBest:false,
+ pdpFeature:0,pdpClass:1,evalIdx:[]};
+const ROW_CAP=5000,CAT_CAP=12,CLASS_CAP=20,FEATURE_CAP=60,PASTE_CAP=5000000;
+function errorText(){if(!S.error)return "";const v=t()[S.error];
+ return typeof v==="function"?v(...S.errorParams):(v||S.error);}
+function hasModels(){return !S.error&&!!(S.models&&S.models.linear&&S.models.tree&&S.models.forest);}
+function failDataset(key,...params){
+ S.error=key;S.errorParams=params;S.task=null;S.classes=[];S.defs=[];S.encCols=[];
+ S.corr=[];S.corrInfo={insufficient:0};S.perm=null;S.permModel=null;
+ S.models={};S.metrics={};S.best=null;S.noBest=false;S.report=null;S.cf=null;
+ S.rawX=[];S.y=[];S.X=[];S.trainIdx=[];S.testIdx=[];S.evalIdx=[];S.trainMs=null;
+ return false;}
+function numInput(id,def,min,max){const el=$(id);
+ const raw=el?String(el.value).trim():"";
+ let v=raw===""?def:parseFloat(normDigits(raw));
+ if(!Number.isFinite(v))v=def;return clamp(v,min,max);}
+function readCfg(){return{seed:Math.round(numInput("#seedIn",42,0,999999)),
+ testPct:numInput("#testPct",20,10,40)/100,
+ depth:Math.round(numInput("#depthIn",6,2,12)),
+ trees:Math.round(numInput("#treesIn",60,10,200)),
+ repeats:Math.round(numInput("#repeatsIn",10,3,30))};}
+function cfg(){return S.activeCfg||readCfg();}
+function syncCfgInputs(){const c=readCfg();
+ $("#seedIn").value=c.seed;$("#testPct").value=Math.round(c.testPct*1000)/10;
+ $("#depthIn").value=c.depth;$("#treesIn").value=c.trees;$("#repeatsIn").value=c.repeats;
+ return c;}
+function settingsStale(){return !!(S.trainedCfg&&
+ JSON.stringify(readCfg())!==JSON.stringify(S.trainedCfg));}
+function buildDataset(){
+ S.error=null;S.errorParams=[];S.cf=null;S.perm=null;S.noBest=false;
+ const raw=S.raw;if(!raw||!raw.rows.length)return failDataset("noData");
+ if(raw.headers.length<2)return failDataset("errNoFeat");
+ const delim=raw.delim||",";
+ const ti=S.targetIdx;
+ /* drop missing-target rows first, then apply the used-rows cap */
+ const valid=[];let droppedTarget=0;
+ raw.rows.forEach((r,i)=>{if(isMissing(r[ti])){droppedTarget++;return;}valid.push({r,orig:i});});
+ let trimmed=0,kept=valid;
+ if(valid.length>ROW_CAP){trimmed=valid.length-ROW_CAP;kept=valid.slice(0,ROW_CAP);}
+ if(kept.length<20)return failDataset("errFewRows");
+ /* unify Arabic numerals and numeric spellings (1 = ١ = 1.0) for the target */
+ const tVals=kept.map(k=>{const nd=normDigits(k.r[ti]).trim();
+  const n=parseNum(nd,delim);return Number.isFinite(n)?String(n):nd;});
+ const tNums=tVals.map(v=>parseNum(v,delim));
+ const tAllNum=tNums.every(Number.isFinite);
+ const uniq=[...new Set(tVals)];
+ let task=S.taskMode;
+ if(task==="auto"){
+  if(tAllNum&&(uniq.length>12||(uniq.length>8&&tNums.some(v=>!Number.isInteger(v)))))task="regression";
+  else task="classification";}
+ if(task==="regression"&&!tAllNum)return failDataset("errRegTarget");
+ let y,classes=[],nearConst=false;
+ if(task==="classification"){
+  const sorted=uniq.slice().sort((a,b)=>{
+   const na=parseNum(a,delim),nb=parseNum(b,delim);
+   return Number.isFinite(na)&&Number.isFinite(nb)?na-nb:String(a).localeCompare(String(b));});
+  if(sorted.length<2)return failDataset("errOneClass");
+  if(sorted.length>CLASS_CAP)return failDataset("errManyClasses",sorted.length);
+  classes=sorted;y=tVals.map(v=>classes.indexOf(v));
+ }else{
+  y=tNums.slice();
+  if(new Set(y).size<2)return failDataset("errConstTarget");
+  const m=mean(y),sdev=sd(y);
+  nearConst=sdev>0&&sdev/(Math.abs(m)+sdev)<1e-9;}
+ S.task=task;S.classes=classes;S.y=y;S.rowIdx=kept.map(k=>k.orig);
+ /* feature columns, declared cap */
+ const allFeatCols=raw.headers.map((h,i)=>i).filter(i=>i!==ti);
+ const trimmedCols=Math.max(0,allFeatCols.length-FEATURE_CAP);
+ S.featureCols=allFeatCols.slice(0,FEATURE_CAP);
+ const colInfo=S.featureCols.map(ci=>{
+  let missRaw=0,numOk=0,nonMiss=0,converted=0;const vals=new Set();
+  kept.forEach(k=>{const v=k.r[ci];if(isMissing(v)){missRaw++;return;}
+   nonMiss++;vals.add(normDigits(v).trim());
+   if(Number.isFinite(parseNum(v,delim)))numOk++;});
+  const numeric=nonMiss>0&&numOk/nonMiss>=0.8;
+  if(numeric)converted=nonMiss-numOk;
+  return{ci,name:raw.headers[ci],numeric,miss:missRaw+converted,missRaw,converted,
+   unique:vals.size};});
+ S.rawX=kept.map(k=>colInfo.map(c=>{
+  const v=k.r[c.ci];if(isMissing(v))return null;
+  if(c.numeric){const n=parseNum(v,delim);return Number.isFinite(n)?n:null;}
+  return normDigits(v).trim();}));
+ /* split (stratified for classification only) */
+ const c=cfg(),rng=mulberry32(c.seed);
+ const allIdx=kept.map((_,i)=>i);let train=[],test=[];
+ if(task==="classification"){
+  classes.forEach((_,k)=>{
+   const idx=shuffle(allIdx.filter(i=>y[i]===k),rng);
+   let nTest=idx.length>=2?Math.max(1,Math.round(idx.length*c.testPct)):0;
+   if(idx.length-nTest<1)nTest=idx.length-1;
+   test.push(...idx.slice(0,nTest));train.push(...idx.slice(nTest));});
+ }else{const idx=shuffle(allIdx,rng);
+  const nTest=clamp(Math.round(idx.length*c.testPct),5,idx.length-10);
+  test=idx.slice(0,nTest);train=idx.slice(nTest);}
+ if(!test.length||!train.length)return failDataset("errEmptySplit");
+ S.trainIdx=shuffle(train,rng);S.testIdx=shuffle(test,rng);
+ const absentTest=task==="classification"
+  ?classes.filter((_,k)=>!S.testIdx.some(i=>y[i]===k)):[] ;
+ /* defs learned on train only; features with no train values are dropped+warned */
+ S.defs=colInfo.map((cinfo,j)=>{
+  const vals=S.trainIdx.map(i=>S.rawX[i][j]).filter(v=>v!==null&&v!==undefined);
+  if(!vals.length){
+   return cinfo.numeric
+    ?{...cinfo,j,dropped:true,median:0,min:null,max:null,q1:null,q3:null,iqr:0,mean:0,sd:0,trainCount:0}
+    :{...cinfo,j,dropped:true,mode:null,cats:[],hasOther:false,freq:{},totalCats:0,trainCount:0,otherCount:0};}
+  if(cinfo.numeric){
+   const sorted=vals.slice().sort((a,b)=>a-b);
+   const q1=quantile(sorted,0.25),q3=quantile(sorted,0.75);
+   return{...cinfo,j,dropped:false,median:quantile(sorted,0.5),min:sorted[0],max:sorted[sorted.length-1],
+    q1,q3,iqr:q3-q1,mean:mean(vals),sd:sd(vals),trainCount:vals.length};}
+  const freq={};vals.forEach(v=>freq[v]=(freq[v]||0)+1);
+  const cats=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]);
+  const top=cats.slice(0,CAT_CAP),hasOther=cats.length>CAT_CAP;
+  const otherCount=vals.length-top.reduce((sum,cat)=>sum+(freq[cat]||0),0);
+  return{...cinfo,j,dropped:false,mode:cats[0]??null,cats:top,hasOther,freq,
+   totalCats:cats.length,trainCount:vals.length,otherCount};});
+ S.encCols=[];
+ S.defs.forEach(d=>{
+  if(d.dropped)return;
+  if(d.numeric)S.encCols.push({name:d.name,j:d.j,kind:"numeric"});
+  else{d.cats.forEach(cat=>S.encCols.push({name:d.name+"="+cat,j:d.j,kind:"onehot",cat}));
+   if(d.hasOther)S.encCols.push({name:d.name+"=other",j:d.j,kind:"other"});}});
+ if(!S.encCols.length)return failDataset("errNoUsableFeat");
+ S.X=S.rawX.map(rv=>encodeRaw(rv));
+ const constFeats=S.defs.filter(d=>!d.dropped&&d.unique<=1).map(d=>d.name);
+ const droppedFeats=S.defs.filter(d=>d.dropped).map(d=>d.name);
+ S.report={rows:kept.length,train:S.trainIdx.length,test:S.testIdx.length,
+  droppedTarget,trimmed,scanTrimmed:raw.scanTrimmed||0,colTrimmed:raw.colTrimmed||0,
+  trimmedCols,colInfo,constFeats,droppedFeats,absentTest,nearConst,
+  classCounts:task==="classification"?classes.map((_,k)=>y.filter(v=>v===k).length):null};
+ S.localPos=clamp(S.localPos||0,0,Math.max(0,kept.length-1));
+ if(S.pdpFeature>=S.defs.length)S.pdpFeature=0;
+ S.pdpClass=task==="classification"?clamp(S.pdpClass||0,0,S.classes.length-1):0;
+ return true;}
+function encName(ec){const d=S.defs[ec.j];
+ return ec.kind==="other"&&d?d.name+"="+t().otherCat:ec.name;}
+function encodeRaw(rv){
+ const out=new Array(S.encCols.length).fill(0);
+ S.encCols.forEach((ec,ei)=>{
+  const d=S.defs[ec.j],v=rv[ec.j];
+  if(ec.kind==="numeric")out[ei]=(v===null||v===undefined||!Number.isFinite(v))
+   ?(Number.isFinite(d.median)?d.median:0):v;
+  else{const val=(v===null||v===undefined)?d.mode:v;
+   if(ec.kind==="onehot")out[ei]=val===ec.cat?1:0;
+   else out[ei]=d.cats.includes(val)?0:1;}});
+ return out;}
+function typicalRaw(){return S.defs.map(d=>d.dropped?null:(d.numeric?d.median:d.mode));}
+/* ================= Models ================= */
+function standardizer(X,idx){const d=X[0].length,mu=new Array(d).fill(0),sg=new Array(d).fill(0);
+ idx.forEach(i=>{for(let j=0;j<d;j++)mu[j]+=X[i][j];});
+ for(let j=0;j<d;j++)mu[j]/=idx.length;
+ idx.forEach(i=>{for(let j=0;j<d;j++)sg[j]+=(X[i][j]-mu[j])**2;});
+ for(let j=0;j<d;j++){sg[j]=Math.sqrt(sg[j]/idx.length);if(!(sg[j]>0)||!Number.isFinite(sg[j]))sg[j]=1;}
+ return{mu,sg,apply:x=>x.map((v,j)=>(v-mu[j])/sg[j])};}
+function trainLinear(){
+ const{mu,sg,apply}=standardizer(S.X,S.trainIdx);
+ const Z=S.trainIdx.map(i=>apply(S.X[i])),d=S.encCols.length,n=Z.length;
+ const lambda=0.01;
+ if(S.task==="regression"){
+  const yMean=mean(S.trainIdx.map(i=>S.y[i]));
+  const A=Array.from({length:d},()=>new Array(d).fill(0)),b=new Array(d).fill(0);
+  Z.forEach((z,r)=>{const yc=S.y[S.trainIdx[r]]-yMean;
+   for(let a=0;a<d;a++){b[a]+=z[a]*yc;for(let c2=0;c2<d;c2++)A[a][c2]+=z[a]*z[c2];}});
+  for(let a=0;a<d;a++)A[a][a]+=lambda*n;
+  const w=solveLinear(A,b)||new Array(d).fill(0);
+  return{kind:"linear",coef:[w],mu,sg,
+   output:x=>{const z=apply(x);return yMean+z.reduce((s,v,j)=>s+v*w[j],0);}};}
+ const K=S.classes.length;
+ const W=Array.from({length:K},()=>new Array(d).fill(0)),bias=new Array(K).fill(0);
+ const mW=Array.from({length:K},()=>new Array(d).fill(0)),vW=Array.from({length:K},()=>new Array(d).fill(0));
+ const mB=new Array(K).fill(0),vB=new Array(K).fill(0);
+ const lr=0.05,b1=0.9,b2=0.999,eps=1e-8;
+ const epochs=clamp(Math.round(3e7/Math.max(1,n*d*K)),80,600);
+ for(let ep=1;ep<=epochs;ep++){
+  const gW=Array.from({length:K},()=>new Array(d).fill(0)),gB=new Array(K).fill(0);
+  Z.forEach((z,r)=>{const yv=S.y[S.trainIdx[r]];
+   const logits=W.map((w,k)=>bias[k]+z.reduce((s,v,j)=>s+v*w[j],0));
+   const mx=Math.max(...logits),ex=logits.map(v=>Math.exp(v-mx)),sum=ex.reduce((a,v)=>a+v,0);
+   for(let k=0;k<K;k++){const err=ex[k]/sum-(k===yv?1:0);gB[k]+=err;
+    for(let j=0;j<d;j++)gW[k][j]+=err*z[j];}});
+  for(let k=0;k<K;k++){
+   gB[k]/=n;
+   mB[k]=b1*mB[k]+(1-b1)*gB[k];vB[k]=b2*vB[k]+(1-b2)*gB[k]*gB[k];
+   bias[k]-=lr*(mB[k]/(1-b1**ep))/(Math.sqrt(vB[k]/(1-b2**ep))+eps);
+   for(let j=0;j<d;j++){const g=gW[k][j]/n+lambda*W[k][j];
+    mW[k][j]=b1*mW[k][j]+(1-b1)*g;vW[k][j]=b2*vW[k][j]+(1-b2)*g*g;
+    W[k][j]-=lr*(mW[k][j]/(1-b1**ep))/(Math.sqrt(vW[k][j]/(1-b2**ep))+eps);}}}
+ return{kind:"linear",coef:W,mu,sg,
+  output:x=>{const z=apply(x);
+   const logits=W.map((w,k)=>bias[k]+z.reduce((s,v,j)=>s+v*w[j],0));
+   const mx=Math.max(...logits),ex=logits.map(v=>Math.exp(v-mx)),sum=ex.reduce((a,v)=>a+v,0);
+   return ex.map(v=>v/sum);}};}
+function solveLinear(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+  if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];
+  const dv=M[c][c];for(let j=c;j<=n;j++)M[c][j]/=dv;
+  for(let r=0;r<n;r++){if(r===c)continue;const f=M[r][c];if(f)for(let j=c;j<=n;j++)M[r][j]-=f*M[c][j];}}
+ return M.map(r=>r[n]);}
+/* decision tree: Gini / variance, quantile threshold candidates (declared) */
+function buildTree(idx,depth,opts,rng,impAcc,Ntotal){
+ const cls=S.task==="classification",K=cls?S.classes.length:0;
+ let node;
+ if(cls){const counts=new Array(K).fill(0);idx.forEach(i=>counts[S.y[i]]++);
+  node={leaf:true,proba:counts.map(v=>v/idx.length),n:idx.length};}
+ else node={leaf:true,value:mean(idx.map(i=>S.y[i])),n:idx.length};
+ if(depth>=opts.depth||idx.length<2*opts.minLeaf)return node;
+ if(cls&&node.proba.some(p=>p===1))return node;
+ const d=S.encCols.length;
+ let candFeats;
+ if(opts.featSubset&&opts.featSubset<d){
+  const pool=shuffle([...Array(d).keys()],rng);candFeats=pool.slice(0,opts.featSubset);
+ }else candFeats=[...Array(d).keys()];
+ const parentImp=cls?1-node.proba.reduce((s,p)=>s+p*p,0)
+  :(()=>{const m=node.value;return mean(idx.map(i=>(S.y[i]-m)**2));})();
+ if(!(parentImp>0)||!Number.isFinite(parentImp))return node;
+ let best=null;
+ candFeats.forEach(j=>{
+  const pairs=idx.map(i=>[S.X[i][j],S.y[i]]).sort((a,b)=>a[0]-b[0]);
+  const n=pairs.length;
+  /* candidate split positions: up to 24 quantile positions PLUS unique-value
+     boundaries (cap 48, evenly sampled if more) so binary/one-hot features
+     can split exactly on their 0/1 boundary */
+  const positions=new Set();
+  for(let q=1;q<=24;q++){const p=Math.floor(n*q/25);
+   if(p>=opts.minLeaf&&p<=n-opts.minLeaf)positions.add(p);}
+  const bounds=[];
+  for(let p2=Math.max(1,opts.minLeaf);p2<=n-opts.minLeaf;p2++)
+   if(pairs[p2-1][0]!==pairs[p2][0]&&Number.isFinite(pairs[p2-1][0])&&Number.isFinite(pairs[p2][0]))bounds.push(p2);
+  if(bounds.length<=48)bounds.forEach(p2=>positions.add(p2));
+  else for(let q=0;q<48;q++)positions.add(bounds[Math.floor(q*(bounds.length-1)/47)]);
+  if(!positions.size)return;
+  const posArr=[...positions].sort((a,b)=>a-b);
+  let li=0;
+  if(cls){const leftC=new Array(K).fill(0),totC=new Array(K).fill(0);
+   pairs.forEach(p=>totC[p[1]]++);
+   posArr.forEach(p=>{while(li<p){leftC[pairs[li][1]]++;li++;}
+    if(pairs[p-1][0]===pairs[p][0])return;
+    const giniL=1-leftC.reduce((s,v)=>s+(v/p)**2,0);
+    const giniR=1-totC.reduce((s,v,k)=>s+((v-leftC[k])/(n-p))**2,0);
+    const gain=parentImp-(p/n)*giniL-((n-p)/n)*giniR;
+    if(!best||gain>best.gain)best={gain,j,thr:(pairs[p-1][0]+pairs[p][0])/2};});
+  }else{let sumL=0,sqL=0,sumT=0,sqT=0;
+   pairs.forEach(p=>{sumT+=p[1];sqT+=p[1]*p[1];});
+   posArr.forEach(p=>{while(li<p){sumL+=pairs[li][1];sqL+=pairs[li][1]**2;li++;}
+    if(pairs[p-1][0]===pairs[p][0])return;
+    const varL=sqL/p-(sumL/p)**2,varR=(sqT-sqL)/(n-p)-((sumT-sumL)/(n-p))**2;
+    const gain=parentImp-(p/n)*varL-((n-p)/n)*varR;
+    if(!best||gain>best.gain)best={gain,j,thr:(pairs[p-1][0]+pairs[p][0])/2};});}});
+ if(!best||!(best.gain>parentImp*1e-12))return node;
+ impAcc[best.j]+=(idx.length/Ntotal)*best.gain;
+ const left=idx.filter(i=>S.X[i][best.j]<=best.thr);
+ const right=idx.filter(i=>S.X[i][best.j]>best.thr);
+ if(!left.length||!right.length)return node;
+ return{leaf:false,j:best.j,thr:best.thr,n:idx.length,
+  left:buildTree(left,depth+1,opts,rng,impAcc,Ntotal),
+  right:buildTree(right,depth+1,opts,rng,impAcc,Ntotal),
+  proba:node.proba,value:node.value};}
+function treeOutput(node,x){let cur=node;
+ while(!cur.leaf)cur=x[cur.j]<=cur.thr?cur.left:cur.right;
+ return S.task==="classification"?cur.proba.slice():cur.value;}
+function trainTreeModel(){
+ const c=cfg(),impAcc=new Array(S.encCols.length).fill(0);
+ const root=buildTree(S.trainIdx,0,{depth:c.depth,minLeaf:5,featSubset:0},
+  mulberry32(c.seed+1),impAcc,S.trainIdx.length);
+ return{kind:"tree",root,impurity:impAcc,output:x=>treeOutput(root,x)};}
+function trainForest(){
+ const c=cfg(),d=S.encCols.length,impAcc=new Array(d).fill(0);
+ const featSubset=Math.max(1,Math.round(S.task==="classification"?Math.sqrt(d):d/3));
+ const rng=mulberry32(c.seed+2),trees=[],inBag=[];
+ const n=S.trainIdx.length;
+ for(let tI=0;tI<c.trees;tI++){
+  const sample=[],bag=new Set();
+  for(let i=0;i<n;i++){const pick=S.trainIdx[Math.floor(rng()*n)];sample.push(pick);bag.add(pick);}
+  trees.push(buildTree(sample,0,{depth:c.depth,minLeaf:5,featSubset},rng,impAcc,n));
+  inBag.push(bag);}
+ const model={kind:"forest",trees,impurity:impAcc.map(v=>v/c.trees),
+  output:x=>{
+   if(S.task==="classification"){const acc=new Array(S.classes.length).fill(0);
+    trees.forEach(tr=>{const p=treeOutput(tr,x);p.forEach((v,k)=>acc[k]+=v);});
+    return acc.map(v=>v/trees.length);}
+   return mean(trees.map(tr=>treeOutput(tr,x)));}};
+ /* OOB score */
+ const oobIdx=S.trainIdx.filter(i=>inBag.some(bag=>!bag.has(i)));
+ if(oobIdx.length>=10){
+  const preds=oobIdx.map(i=>{
+   const use=trees.filter((_,tI)=>!inBag[tI].has(i));
+   if(S.task==="classification"){const acc=new Array(S.classes.length).fill(0);
+    use.forEach(tr=>treeOutput(tr,S.X[i]).forEach((v,k)=>acc[k]+=v));
+    return acc.indexOf(Math.max(...acc));}
+   return mean(use.map(tr=>treeOutput(tr,S.X[i])));});
+  model.oob=S.task==="classification"
+   ?mean(oobIdx.map((idx,r)=>preds[r]===S.y[idx]?1:0))
+   :r2Score(oobIdx.map(i=>S.y[i]),preds);}
+ return model;}
+/* ================= Metrics ================= */
+function r2Score(yTrue,yPred){
+ if(!yTrue.length||yTrue.some(v=>!Number.isFinite(v))||yPred.some(v=>!Number.isFinite(v)))return NaN;
+ const m=mean(yTrue);
+ const ssTot=yTrue.reduce((s,v)=>s+(v-m)**2,0),ssRes=yTrue.reduce((s,v,i)=>s+(v-yPred[i])**2,0);
+ const scale=yTrue.reduce((s,v)=>s+v*v,0);
+ if(!(ssTot>Number.EPSILON*Math.max(scale,Number.MIN_VALUE)))return NaN;
+ const r2=1-ssRes/ssTot;return Number.isFinite(r2)?r2:NaN;}
+function aucBinary(yTrue,scores,pos){
+ const pairs=yTrue.map((y,i)=>[scores[i],y===pos?1:0])
+  .filter(pr=>Number.isFinite(pr[0])).sort((a,b)=>a[0]-b[0]);
+ const P=pairs.filter(p=>p[1]).length,N=pairs.length-P;
+ if(!P||!N)return NaN;
+ let rankSum=0,i=0;
+ while(i<pairs.length){let j=i;while(j<pairs.length&&pairs[j][0]===pairs[i][0])j++;
+  const avgRank=(i+1+j)/2;
+  for(let k=i;k<j;k++)if(pairs[k][1])rankSum+=avgRank;
+  i=j;}
+ return(rankSum-P*(P+1)/2)/(P*N);}
+function metricsFor(model,idx){
+ if(!idx.length)return S.task==="classification"
+  ?{acc:NaN,f1:NaN,auc:NaN,logloss:NaN,conf:S.classes.map(()=>S.classes.map(()=>0))}
+  :{r2:NaN,rmse:NaN,mae:NaN};
+ if(S.task==="classification"){
+  const K=S.classes.length,conf=Array.from({length:K},()=>new Array(K).fill(0));
+  let correct=0,logloss=0;const probas=idx.map(i=>model.output(S.X[i]));
+  idx.forEach((i,r)=>{const p=probas[r].map(v=>Number.isFinite(v)?v:0),pred=p.indexOf(Math.max(...p));
+   conf[S.y[i]][pred]++;if(pred===S.y[i])correct++;
+   logloss+=-Math.log(clamp(p[S.y[i]],1e-15,1));});
+  const f1s=[];for(let k=0;k<K;k++){
+   const tp=conf[k][k],fp=conf.reduce((s,row)=>s+row[k],0)-tp,fn=conf[k].reduce((a,v)=>a+v,0)-tp;
+   const prec=tp+fp?tp/(tp+fp):0,rec=tp+fn?tp/(tp+fn):0;
+   f1s.push(prec+rec?2*prec*rec/(prec+rec):0);}
+  let auc;
+  if(K===2)auc=aucBinary(idx.map(i=>S.y[i]),probas.map(p=>p[1]),1);
+  else{const aucs=[];for(let k=0;k<K;k++){
+    const a=aucBinary(idx.map(i=>S.y[i]),probas.map(p=>p[k]),k);
+    if(Number.isFinite(a))aucs.push(a);}
+   auc=aucs.length?mean(aucs):NaN;}
+  return{acc:correct/idx.length,f1:mean(f1s),auc,logloss:logloss/idx.length,conf};}
+ const yTrue=idx.map(i=>S.y[i]),yPred=idx.map(i=>model.output(S.X[i]));
+ const finite=yPred.every(Number.isFinite);
+ return{r2:r2Score(yTrue,yPred),
+  rmse:finite?Math.sqrt(mean(yTrue.map((v,i)=>(v-yPred[i])**2))):NaN,
+  mae:finite?mean(yTrue.map((v,i)=>Math.abs(v-yPred[i]))):NaN};}
+const primaryMetric=m=>S.task==="classification"?m.acc:m.r2;
+const primaryName=()=>S.task==="classification"?t().mAcc:t().mR2;
+function scoreOn(model,idx,rawOverride){
+ /* rawOverride: Map rowPos->rawVals for permutation; else encoded X */
+ const preds=idx.map(i=>{
+  const x=rawOverride?encodeRaw(rawOverride.get(i)):S.X[i];
+  return model.output(x);});
+ if(S.task==="classification")
+  return idx.length?mean(idx.map((i,r)=>{const p=preds[r].map(v=>Number.isFinite(v)?v:0);
+   return p.indexOf(Math.max(...p))===S.y[i]?1:0;})):NaN;
+ return r2Score(idx.map(i=>S.y[i]),preds);}
+/* ================= Explanations: permutation + correlations ================= */
+function permutationImportance(model){
+ const c=cfg(),rng=mulberry32(c.seed+3);
+ let evalIdx=S.testIdx.slice();
+ if(evalIdx.length>500)evalIdx=shuffle(evalIdx,rng).slice(0,500);
+ S.evalIdx=evalIdx;
+ const base=scoreOn(model,evalIdx);
+ const results=S.defs.map((d,j)=>{
+  const drops=[];
+  const encIdx=S.encCols.map((ec,ei)=>ec.j===j?ei:-1).filter(ei=>ei>=0);
+  for(let r=0;r<c.repeats;r++){
+   const srcIdx=shuffle(evalIdx,rng);
+   const preds=evalIdx.map((i,k)=>{
+    const x=S.X[i].slice();
+    encIdx.forEach(ei=>{x[ei]=S.X[srcIdx[k]][ei];});
+    return model.output(x);});
+   const score=S.task==="classification"
+    ?mean(evalIdx.map((i,k)=>{const p=preds[k].map(v=>Number.isFinite(v)?v:0);
+      return p.indexOf(Math.max(...p))===S.y[i]?1:0;}))
+    :r2Score(evalIdx.map(i=>S.y[i]),preds);
+   drops.push(Number.isFinite(base)&&Number.isFinite(score)?base-score:NaN);}
+  const finiteDrops=drops.filter(Number.isFinite);
+  return{j,name:d.name,dropped:!!d.dropped,
+   mean:finiteDrops.length?mean(finiteDrops):NaN,
+   sd:finiteDrops.length?sd(finiteDrops):NaN,drops};});
+ const key=v=>Number.isFinite(v)?v:-Infinity;
+ results.sort((a,b)=>key(b.mean)-key(a.mean));
+ return{base,evalN:evalIdx.length,repeats:c.repeats,results};}
+function correlations(){
+ const numDefs=S.defs.filter(d=>d.numeric&&!d.dropped),out=[];
+ let insufficient=0;
+ for(let a=0;a<numDefs.length;a++)for(let b=a+1;b<numDefs.length;b++){
+  const pairs=S.trainIdx.map(i=>[S.rawX[i][numDefs[a].j],S.rawX[i][numDefs[b].j]])
+   .filter(p=>p[0]!==null&&p[1]!==null&&Number.isFinite(p[0])&&Number.isFinite(p[1]));
+  if(pairs.length<10){insufficient++;continue;}
+  const mx=mean(pairs.map(p=>p[0])),my=mean(pairs.map(p=>p[1]));
+  let num=0,dx=0,dy=0,sx=0,sy=0;
+  pairs.forEach(p=>{num+=(p[0]-mx)*(p[1]-my);dx+=(p[0]-mx)**2;dy+=(p[1]-my)**2;
+   sx+=p[0]*p[0];sy+=p[1]*p[1];});
+  if(!(dx>Number.EPSILON*Math.max(sx,Number.MIN_VALUE))||
+     !(dy>Number.EPSILON*Math.max(sy,Number.MIN_VALUE))){insufficient++;continue;}
+  const r=num/Math.sqrt(dx*dy);
+  if(Number.isFinite(r)&&Math.abs(r)>0.85)out.push({a:numDefs[a].name,b:numDefs[b].name,r});}
+ S.corrInfo={insufficient};
+ return out.sort((x,y)=>Math.abs(y.r)-Math.abs(x.r));}
+function impurityByFeature(model){
+ if(!model||!model.impurity)return null;
+ const agg=S.defs.map(d=>({name:d.name,j:d.j,v:0}));
+ S.encCols.forEach((ec,ei)=>{agg[ec.j].v+=model.impurity[ei];});
+ const total=agg.reduce((s,a)=>s+a.v,0);
+ agg.forEach(a=>a.v=total>0&&Number.isFinite(a.v)?a.v/total:0);
+ return agg.sort((a,b)=>b.v-a.v);}
+function scalarOut(model,x,classIdx){
+ const o=model.output(x);
+ return S.task==="classification"?o[classIdx]:o;}
+/* ================= Train pipeline ================= */
+function analyze(){
+ const t0=performance.now();
+ S.activeCfg=readCfg();S.trainedCfg={...S.activeCfg};
+ clearStatus("trainMsg");clearStatus("csvMsg");clearStatus("expMsg");
+ if(!buildDataset()){renderAll();return false;}
+ S.models={linear:trainLinear(),tree:trainTreeModel(),forest:trainForest()};
+ S.metrics={};
+ MODEL_KEYS.forEach(k=>{S.metrics[k]={train:metricsFor(S.models[k],S.trainIdx),
+  test:metricsFor(S.models[k],S.testIdx)};});
+ const finiteKeys=MODEL_KEYS.filter(k=>Number.isFinite(primaryMetric(S.metrics[k].test)));
+ S.noBest=!finiteKeys.length;
+ S.best=finiteKeys.length?finiteKeys.slice().sort((a,b)=>
+  primaryMetric(S.metrics[b].test)-primaryMetric(S.metrics[a].test))[0]:null;
+ S.corr=correlations();
+ S.perm=permutationImportance(S.models[S.selModel]);
+ S.permModel=S.selModel;
+ S.trainMs=Math.round(performance.now()-t0);
+ renderAll();
+ return true;}
+/* ================= PDP / ICE ================= */
+function pdpData(){
+ const model=S.models[S.selModel];if(!model)return null;
+ const d=S.defs[S.pdpFeature];if(!d)return null;
+ const rng=mulberry32(cfg().seed+4);
+ let rows=S.testIdx.slice();
+ if(rows.length>300)rows=shuffle(rows,rng).slice(0,300);
+ const classIdx=S.task==="classification"?S.pdpClass:0;
+ if(d.dropped)return{kind:"empty",d,n:rows.length};
+ if(d.numeric){
+  const vals=S.trainIdx.map(i=>S.rawX[i][d.j]).filter(v=>v!==null&&Number.isFinite(v)).sort((a,b)=>a-b);
+  if(!vals.length)return{kind:"empty",d,n:rows.length};
+  const grid=[];for(let q=0;q<=19;q++){const v=quantile(vals,q/19);
+   if(!grid.length||Math.abs(v-grid[grid.length-1])>1e-12)grid.push(v);}
+  const iceRows=rows.slice(0,25);
+  const ice=iceRows.map(i=>grid.map(g=>{const rv=S.rawX[i].slice();rv[d.j]=g;
+   return scalarOut(model,encodeRaw(rv),classIdx);}));
+  const pdp=grid.map(g=>mean(rows.map(i=>{const rv=S.rawX[i].slice();rv[d.j]=g;
+   return scalarOut(model,encodeRaw(rv),classIdx);})));
+  return{kind:"numeric",d,grid,pdp,ice,n:rows.length};}
+ if(!d.cats.length)return{kind:"empty",d,n:rows.length};
+ const cats=d.cats.slice(),labels=d.cats.slice(),counts=d.cats.map(c=>d.freq[c]||0);
+ if(d.hasOther){cats.push("__OTHER__");labels.push(t().otherCat);counts.push(d.otherCount||0);}
+ const means=cats.map(cat=>mean(rows.map(i=>{const rv=S.rawX[i].slice();rv[d.j]=cat;
+  return scalarOut(model,encodeRaw(rv),classIdx);})));
+ const unseen=rows.filter(i=>{const v=S.rawX[i][d.j];
+  return v!==null&&v!==undefined&&!(v in d.freq);}).length;
+ return{kind:"categorical",d,cats:labels,means,counts,n:rows.length,unseen};}
+/* ================= Local occlusion ================= */
+function localData(){
+ const model=S.models[S.selModel];if(!model||!S.rawX.length)return null;
+ const pos=clamp(S.localPos,0,S.rawX.length-1);
+ const rv=S.rawX[pos],x=S.X[pos],out=model.output(x);
+ let pred,base,scalarLabel;
+ if(S.task==="classification"){pred=out.indexOf(Math.max(...out));base=out[pred];
+  scalarLabel=t().localBase(S.classes[pred]);}
+ else{pred=out;base=out;scalarLabel=t().localBaseReg;}
+ const typical=typicalRaw();
+ const contribs=S.defs.map((d,j)=>{
+  const mod=rv.slice();mod[j]=typical[j];
+  const o2=model.output(encodeRaw(mod));
+  const v2=S.task==="classification"?o2[pred]:o2;
+  return{j,name:d.name,current:rv[j],typical:typical[j],after:v2,
+   delta:Number.isFinite(base)&&Number.isFinite(v2)?base-v2:NaN};});
+ contribs.sort((a,b)=>(Number.isFinite(b.delta)?Math.abs(b.delta):-1)-(Number.isFinite(a.delta)?Math.abs(a.delta):-1));
+ return{pos,rv,out,pred,base,scalarLabel,contribs,
+  inTest:S.testIdx.includes(pos),actual:S.y[pos]};}
+function displayVal(v){if(v===null||v===undefined)return "—";
+ if(v==="__OTHER__")return t().otherCat;
+ return typeof v==="number"?fmtBig(v):String(v);}
+/* ================= Counterfactual search ================= */
+function cfCandidates(j,coarse){
+ const d=S.defs[j];
+ if(d.dropped)return[];
+ if(!d.numeric){const c=d.cats.slice();if(d.hasOther)c.push("__OTHER__");return c;}
+ const vals=S.trainIdx.map(i=>S.rawX[i][j]).filter(v=>v!==null&&Number.isFinite(v)).sort((a,b)=>a-b);
+ if(!vals.length)return[];
+ const steps=coarse?7:21,out=[];
+ for(let q=0;q<steps;q++){const v=quantile(vals,q/(steps-1));
+  if(!out.length||Math.abs(v-out[out.length-1])>1e-12)out.push(v);}
+ return out;}
+function cfCost(j,oldV,newV){
+ const d=S.defs[j];
+ if(!d.numeric)return oldV===newV?0:1;
+ const scale=d.iqr>1e-12?d.iqr:(d.max-d.min>1e-12?d.max-d.min:1);
+ const o=oldV===null?d.median:oldV;
+ return Math.abs(newV-o)/scale;}
+function findCounterfactual(){
+ const model=S.models[S.selModel];if(!model)return null;
+ const pos=clamp(S.localPos,0,S.rawX.length-1),rv=S.rawX[pos];
+ const baseOut=model.output(S.X[pos]);
+ let goal,fromLabel;
+ if(S.task==="classification"){
+  const pred=baseOut.indexOf(Math.max(...baseOut));
+  fromLabel=S.classes[pred];
+  goal=o=>o.indexOf(Math.max(...o))!==pred;
+ }else{
+  const thr=parseFloat($("#cfThreshold").value);
+  const threshold=Number.isFinite(thr)?thr:median(S.trainIdx.map(i=>S.y[i]));
+  fromLabel=fmtBig(baseOut);
+  goal=baseOut<threshold?(o=>o>=threshold):(o=>o<threshold);
+  var cfThresholdUsed=threshold;}
+ const tryChange=changes=>{
+  const mod=rv.slice();let cost=0;
+  changes.forEach(([j,v])=>{mod[j]=v;cost+=cfCost(j,rv[j],v);});
+  const o=model.output(encodeRaw(mod));
+  return goal(o)?{changes,cost,out:o}:null;};
+ /* search singles AND pairs always; return the truly cheapest overall */
+ const singles=[];
+ S.defs.forEach((d,j)=>{cfCandidates(j,false).forEach(v=>{
+  if(v===rv[j])return;singles.push({j,v,cost:cfCost(j,rv[j],v)});});});
+ singles.sort((a,b)=>a.cost-b.cost);
+ let best=null;
+ for(const s2 of singles){if(best&&s2.cost>=best.cost)break;
+  const hit=tryChange([[s2.j,s2.v]]);
+  if(hit){best=hit;break;}} /* singles sorted: first hit is cheapest single */
+ if(!best||best.cost>0){
+  const topJs=(S.perm?S.perm.results.map(r=>r.j):S.defs.map(d=>d.j))
+   .filter(j=>!S.defs[j].dropped).slice(0,6);
+  const pairCands=topJs.map(j=>cfCandidates(j,true).filter(v=>v!==rv[j])
+   .map(v=>({j,v,cost:cfCost(j,rv[j],v)})));
+  let evals=0;
+  outer:
+  for(let a=0;a<topJs.length;a++)for(let b=a+1;b<topJs.length;b++){
+   for(const ca of pairCands[a])for(const cb of pairCands[b]){
+    if(best&&ca.cost+cb.cost>=best.cost)continue;
+    if(++evals>30000)break outer;
+    const hit=tryChange([[ca.j,ca.v],[cb.j,cb.v]]);
+    if(hit&&(!best||hit.cost<best.cost))best=hit;}}}
+ if(best)return finishCF(best,rv,fromLabel,cfThresholdUsed);
+ return{found:false,fromLabel,threshold:cfThresholdUsed};}
+function finishCF(hit,rv,fromLabel,threshold){
+ const toLabel=S.task==="classification"
+  ?S.classes[hit.out.indexOf(Math.max(...hit.out))]:fmtBig(hit.out);
+ return{found:true,cost:hit.cost,fromLabel,toLabel,threshold,
+  changes:hit.changes.map(([j,v])=>({name:S.defs[j].name,old:displayVal(rv[j]),new:displayVal(v)})),
+  out:hit.out};}
+/* ================= Rendering ================= */
+function kpi(lab,val,unit,cls,small){return `<div class="kpi ${cls||""}"><div class="lab">${esc(lab)}</div><div class="val ${small?"small":""}">${val}</div>${unit?`<span class="unit">${unit}</span>`:""}</div>`;}
+function animateBars(){
+ const apply=()=>{
+  $$(".barfill[data-w],.divfill[data-w]").forEach(el=>{
+   if(el.dataset.l!==undefined)el.style.left=el.dataset.l+"%";
+   el.style.width=el.dataset.w+"%";});
+  $$(".errwhisk[data-w]").forEach(el=>{
+   el.style.left=el.dataset.l+"%";el.style.width=el.dataset.w+"%";el.style.opacity="1";});};
+ let reduced=false;
+ try{reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+ if(reduced||typeof requestAnimationFrame!=="function"){apply();return;}
+ requestAnimationFrame(()=>requestAnimationFrame(apply));}
+function renderDashboard(){
+ const L=t();
+ $("#sampleBanner").innerHTML=S.source==="sample"
+  ?`<div class="sample">${esc(L.sampleBanner)}</div>`
+  :`<div class="realnote">${esc(L.realBanner)}</div>`;
+ if(S.error||!hasModels()){
+  const labs=[L.kRows,L.kFeat,L.kTask,L.kBest,L.kTop,L.kGap,L.kCorr,L.kSource,L.kTime];
+  $("#kpis").innerHTML=labs.map(lab=>kpi(lab,"—","")).join("");
+  $("#verdict").innerHTML=`<span style="color:var(--bad)">${esc(errorText()||L.noData)}</span>`+
+   `<span class="chk no">${esc(L.dashErrorNote)}</span>`;
+  return;}
+ const bestTest=S.best?primaryMetric(S.metrics[S.best].test):NaN;
+ const bestTrain=S.best?primaryMetric(S.metrics[S.best].train):NaN;
+ const gap=Number.isFinite(bestTrain)&&Number.isFinite(bestTest)?bestTrain-bestTest:NaN;
+ const top=S.perm&&S.perm.results[0];
+ const bestCls=!S.best?"bad":(S.task==="classification"
+  ?(bestTest>=0.7?"good":bestTest>=0.5?"warn":"bad")
+  :(bestTest>=0.7?"good":bestTest>=0.3?"warn":"bad"));
+ $("#kpis").innerHTML=[
+  kpi(L.kRows,S.report.rows,`${L.trainWord} ${S.report.train} · ${L.testWord} ${S.report.test}`),
+  kpi(L.kFeat,S.defs.length,`${S.encCols.length} ${L.encoded}`),
+  kpi(L.kTask,S.task==="classification"?L.cls:L.reg,
+   S.task==="classification"?`${S.classes.length} ${L.classes}: ${S.classes.map(esc).join(sep())}`:esc(S.raw.headers[S.targetIdx]),"",true),
+  kpi(L.kBest,S.best?esc(modelName(S.best)):"—",
+   S.best?`${primaryName()} = ${fmt(bestTest)}`:esc(L.noBest),bestCls,true),
+  kpi(L.kTop,top?esc(top.name):"—",
+   top?`Δ ${fmt(top.mean)} ± ${fmt(top.sd)} · ${esc(L.explainedWord)}: ${esc(modelName(S.selModel))}`:"","",true),
+  kpi(L.kGap,fmt(gap),`${primaryName()} ${L.trainWord} ${fmt(bestTrain)} → ${L.testWord} ${fmt(bestTest)}`,
+   gap>0.15?"bad":gap>0.07?"warn":"good"),
+  kpi(L.kCorr,S.corr.length,"|r| > 0.85",S.corr.length?"warn":"good"),
+  kpi(L.kSource,S.source==="sample"?L.synthetic:L.yourData,"",S.source==="sample"?"warn":"good",true),
+  kpi(L.kTime,S.trainMs!==null?S.trainMs:"—",L.ms)
+ ].join("");
+ let v="";
+ if(S.best)v+=`<span>${L.verdictBest(esc(modelName(S.best)),primaryName(),fmt(bestTest))}</span>`;
+ else v+=`<span class="chk no">${esc(L.noBest)}</span>`;
+ if(top)v+=`<span>${L.verdictTop(esc(top.name),fmt(top.mean))} (${esc(L.explainedWord)}: ${esc(modelName(S.selModel))})</span>`;
+ if(gap>0.15)v+=`<span class="chk no">${esc(L.verdictGapWarn)}</span>`;
+ if(S.corr.length)v+=`<span class="chk no">${esc(L.verdictCorrWarn(S.corr.length))}</span>`;
+ if(settingsStale())v+=`<span class="chk no">${esc(L.staleSettings)}</span>`;
+ $("#verdict").innerHTML=v;}
+function renderDataReport(){
+ const L=t();
+ if(S.error||!S.report){$("#dataReport").innerHTML=S.error?`<div class="err">${esc(errorText())}</div>`:"";
+  $("#previewWrap").innerHTML="";return;}
+ const r=S.report;let h="";
+ h+=L.repRows(r.rows,r.train,r.test)+"<br>";
+ if(r.droppedTarget)h+=L.repDropped(r.droppedTarget)+"<br>";
+ if(r.trimmed)h+=L.repTrimmed(r.trimmed)+"<br>";
+ if(r.scanTrimmed)h+=esc(L.repScanTrimmed(r.scanTrimmed))+"<br>";
+ if(r.trimmedCols)h+=esc(L.repTrimmedCols(r.trimmedCols,FEATURE_CAP))+"<br>";
+ if(r.colTrimmed)h+=esc(L.repTrimmedCols(r.colTrimmed,COL_SCAN_CAP-1))+"<br>";
+ const extra=S.task==="classification"
+  ?` (${S.classes.map((c,k)=>esc(c)+": "+r.classCounts[k]).join(" · ")})`:"";
+ h+=L.repTarget(esc(S.raw.headers[S.targetIdx]),S.task==="classification"?L.cls:L.reg,extra)+"<br>";
+ h+=S.defs.map(d=>{
+  const ex=d.dropped?""
+   :d.numeric?` [${fmtBig(d.min)} … ${fmtBig(d.max)}]`
+   :` (${d.totalCats} ${L.categories}${d.hasOther?" → "+CAT_CAP+" + "+L.otherCat:""})`;
+  const conv=d.converted?L.repConverted(d.converted):"";
+  return "• "+esc(L.repFeat(d.name,d.numeric?L.numeric:L.categorical,d.miss,conv))+esc(ex);
+ }).join("<br>")+"<br>"+esc(L.repImpute);
+ if(r.droppedFeats&&r.droppedFeats.length)
+  h+="<br>"+esc(L.warnDroppedFeat(r.droppedFeats.join(sep())));
+ if(r.absentTest&&r.absentTest.length)
+  h+="<br>"+esc(L.warnAbsentTest(r.absentTest.join(sep())));
+ if(r.nearConst)h+="<br>"+esc(L.warnNearConst);
+ if(r.constFeats.length)h+="<br>"+esc(L.repConst+r.constFeats.join(sep()));
+ $("#dataReport").innerHTML=h;
+ const head=S.raw.headers.map((hh,i)=>`<th scope="col" class="${i===S.targetIdx?"tgt":""}">${esc(hh)}</th>`).join("");
+ const body=S.rowIdx.slice(0,8).map(orig=>{
+  const row=S.raw.rows[orig];
+  return "<tr>"+row.map((v,i)=>`<td class="${i===S.targetIdx?"tgt":""}">${esc(v===""?"—":v)}</td>`).join("")+"</tr>";}).join("");
+ $("#previewWrap").innerHTML=`<table aria-label="${esc(L.dataT)}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;}
+function renderMetrics(){
+ const L=t();
+ if(S.error||!hasModels()){$("#metricsWrap").innerHTML="";$("#confusionWrap").innerHTML="";return;}
+ let head,rows;
+ if(S.task==="classification"){
+  head=`<th scope="col">${L.mModel}</th><th scope="col">${L.mAcc} ${L.mTrain}</th><th scope="col">${L.mAcc} ${L.mTest}</th><th scope="col">${L.mF1}</th><th scope="col">${L.mAuc}</th><th scope="col">${L.mLog}</th><th scope="col">${L.mOob}</th>`;
+  rows=MODEL_KEYS.map(k=>{const m=S.metrics[k];
+   return `<tr class="${k===S.best?"best":""}"><td>${esc(modelName(k))}${k===S.best?" ⭐ "+L.bestTag:""}</td>
+   <td class="num">${fmt(m.train.acc)}</td><td class="num">${fmt(m.test.acc)}</td>
+   <td class="num">${fmt(m.test.f1)}</td><td class="num">${fmt(m.test.auc)}</td>
+   <td class="num">${fmt(m.test.logloss)}</td>
+   <td class="num">${k==="forest"&&S.models.forest.oob!==undefined?fmt(S.models.forest.oob):"—"}</td></tr>`;}).join("");
+ }else{
+  head=`<th scope="col">${L.mModel}</th><th scope="col">${L.mR2} ${L.mTrain}</th><th scope="col">${L.mR2} ${L.mTest}</th><th scope="col">${L.mRmse}</th><th scope="col">${L.mMae}</th><th scope="col">${L.mOob}</th>`;
+  rows=MODEL_KEYS.map(k=>{const m=S.metrics[k];
+   return `<tr class="${k===S.best?"best":""}"><td>${esc(modelName(k))}${k===S.best?" ⭐ "+L.bestTag:""}</td>
+   <td class="num">${fmt(m.train.r2)}</td><td class="num">${fmt(m.test.r2)}</td>
+   <td class="num">${fmtBig(m.test.rmse)}</td><td class="num">${fmtBig(m.test.mae)}</td>
+   <td class="num">${k==="forest"&&S.models.forest.oob!==undefined?fmt(S.models.forest.oob):"—"}</td></tr>`;}).join("");}
+ $("#metricsWrap").innerHTML=`<table aria-label="${esc(L.trainT)}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+ if(S.task==="classification"){
+  const conf=S.metrics[S.selModel].test.conf;
+  const ch=`<th scope="col"></th>`+S.classes.map(c=>`<th scope="col">${esc(c)}</th>`).join("");
+  const cb=conf.map((row,i)=>`<tr><th scope="row">${esc(S.classes[i])}</th>`+
+   row.map((v,j)=>`<td class="num" style="${i===j?"background:rgba(52,211,153,.16);font-weight:800":""}">${v}</td>`).join("")+"</tr>").join("");
+  $("#confusionWrap").innerHTML=`<h3>${esc(L.confT)} — ${esc(modelName(S.selModel))}</h3>
+   <div class="tblwrap" tabindex="0" role="region" aria-label="${esc(L.confT)}"><table aria-label="${esc(L.confT)}" style="min-width:320px"><thead><tr>${ch}</tr></thead><tbody>${cb}</tbody></table></div>`;
+ }else $("#confusionWrap").innerHTML="";}
+function barsHtml(items,colorCls,showErr){
+ const val=i=>Number.isFinite(i.v)?i.v:0;
+ const diverging=!!showErr||items.some(i=>val(i)<0);
+ const max=Math.max(1e-12,...items.map(i=>{
+  const e=Number.isFinite(i.err)?Math.abs(i.err):0;
+  return diverging?Math.max(Math.abs(val(i)-e),Math.abs(val(i)+e)):Math.abs(val(i))+e;}));
+ return `<div class="bars">`+items.map(i=>{
+  const v=val(i);
+  let fill,whisk="";
+  if(diverging){
+   const w=clamp(Math.abs(v)/max*50,0,50);
+   const l=v>=0?50:50-w;
+   fill=`<span class="divfill ${v<0?"negfill":""}" data-l="${l}" data-w="${w}" style="left:50%;width:0;background:${v<0?"linear-gradient(90deg,#fb7185,#e11d48)":colorCls==="v"?"linear-gradient(90deg,#6d28d9,#a78bfa)":colorCls==="g"?"linear-gradient(90deg,#047857,#34d399)":"linear-gradient(90deg,#0369a1,#22d3ee)"}"></span>`;
+   if(Number.isFinite(i.err)&&i.err>0){
+    const x1=clamp(50+(v-i.err)/max*50,0,100),x2=clamp(50+(v+i.err)/max*50,0,100);
+    whisk=`<span class="errwhisk" data-l="${x1}" data-w="${Math.max(0,x2-x1)}" style="left:${x1}%;width:0;opacity:0"></span>`;}
+   return `<div class="barrow"><span class="nm">${i.warn?"⚠ ":""}${esc(i.name)}</span>
+    <span class="divtrack">${fill}${whisk}</span>
+    <span class="vl">${esc(i.label)}</span></div>`;}
+  const w=clamp(Math.abs(v)/max*100,0,100);
+  return `<div class="barrow"><span class="nm">${i.warn?"⚠ ":""}${esc(i.name)}</span>
+   <span class="bartrack"><span class="barfill ${colorCls}" data-w="${w}" style="width:0"></span></span>
+   <span class="vl">${esc(i.label)}</span></div>`;}).join("")+"</div>";}
+function renderGlobal(){
+ const L=t();
+ if(S.error||!S.perm){$("#permWrap").innerHTML="";$("#impWrap").innerHTML="";
+  $("#coefWrap").innerHTML="";$("#corrWrap").innerHTML="";return;}
+ const corrNames=new Set();S.corr.forEach(c=>{corrNames.add(c.a);corrNames.add(c.b);});
+ $("#permWrap").innerHTML=barsHtml(S.perm.results.map(r=>({
+   name:r.name,v:r.mean,err:r.sd,warn:corrNames.has(r.name),
+   label:r.dropped?L.permDropped:`${fmt(r.mean)} ± ${fmt(r.sd)}`})),"",true)+
+  `<p class="report">${esc(L.permNote(S.perm.repeats,S.perm.evalN,fmt(S.perm.base),primaryName()))} — ${esc(modelName(S.selModel))}</p>`;
+ const treeImp=impurityByFeature(S.models.tree),forestImp=impurityByFeature(S.models.forest);
+ const impItems=S.defs.map(d=>{
+  const tv=(treeImp.find(a=>a.j===d.j)||{v:0}).v,fv=(forestImp.find(a=>a.j===d.j)||{v:0}).v;
+  return{name:d.name,v:fv,tv,fv};}).sort((a,b)=>b.fv-a.fv);
+ $("#impWrap").innerHTML=
+  `<p class="report">🌲 ${esc(L.mForest)}</p>`+
+  barsHtml(impItems.map(i=>({name:i.name,v:i.fv,label:fmt(i.fv)})),"g")+
+  `<p class="report">🌳 ${esc(L.mTree)}</p>`+
+  barsHtml(impItems.slice().sort((a,b)=>b.tv-a.tv).map(i=>({name:i.name,v:i.tv,label:fmt(i.tv)})),"v")+
+  `<div class="note" style="margin-top:10px">${esc(L.impNote)}</div>`;
+ /* coefficients */
+ const lin=S.models.linear;
+ if(S.task==="classification"){
+  const head=`<th scope="col">${L.coefFeat}</th>`+S.classes.map(c=>`<th scope="col">${esc(c)}</th>`).join("");
+  const order=S.encCols.map((ec,ei)=>({ec,ei,
+   mag:Math.max(...lin.coef.map(w=>Math.abs(w[ei])))}))
+   .sort((a,b)=>b.mag-a.mag).slice(0,30);
+  const body=order.map(({ec,ei})=>`<tr><td>${esc(encName(ec))}</td>`+
+   lin.coef.map(w=>`<td class="num" style="color:${w[ei]>=0?"var(--acc2)":"var(--bad)"}">${fmt(w[ei])}</td>`).join("")+"</tr>").join("");
+  $("#coefWrap").innerHTML=`<table aria-label="${esc(L.coefT)}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
+   <p class="report">${esc(L.coefTop(order.length,S.encCols.length))} ${esc(L.coefNoteCls)}</p>`;
+ }else{
+  const order=S.encCols.map((ec,ei)=>({ec,ei,v:lin.coef[0][ei]}))
+   .sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,30);
+  const body=order.map(({ec,v})=>`<tr><td>${esc(encName(ec))}</td>
+   <td class="num" style="color:${v>=0?"var(--acc2)":"var(--bad)"}">${fmtBig(v)}</td></tr>`).join("");
+  $("#coefWrap").innerHTML=`<table aria-label="${esc(L.coefT)}"><thead><tr><th scope="col">${L.coefFeat}</th><th scope="col">${L.coefVal}</th></tr></thead><tbody>${body}</tbody></table>
+   <p class="report">${esc(L.coefTop(order.length,S.encCols.length))} ${esc(L.coefNoteReg)}</p>`;}
+ const insuff=S.corrInfo&&S.corrInfo.insufficient
+  ?`<p class="report">${esc(L.corrInsufficient(S.corrInfo.insufficient))}</p>`:"";
+ $("#corrWrap").innerHTML=(S.corr.length
+  ?`<div class="note">⚠️<br>`+S.corr.map(c=>esc(L.corrPair(c.a,c.b,fmt(c.r)))).join("<br>")+"</div>"
+  :`<p class="report">${esc(L.corrNone)}</p>`)+insuff;}
+function renderPdpControls(){
+ const L=t();
+ $("#pdpFeature").innerHTML=S.defs.map((d,j)=>
+  `<option value="${j}" ${j===S.pdpFeature?"selected":""}>${esc(d.name)}</option>`).join("");
+ const showClass=S.task==="classification"&&S.classes.length>1;
+ $("#pdpClassWrap").style.display=showClass?"":"none";
+ if(showClass)$("#pdpClass").innerHTML=S.classes.map((c,k)=>
+  `<option value="${k}" ${k===S.pdpClass?"selected":""}>${esc(c)}</option>`).join("");}
+function renderPdp(){
+ const L=t();
+ if(S.error||!hasModels()){
+  $("#pdpFeature").innerHTML="";$("#pdpClass").innerHTML="";
+  $("#pdpChart").innerHTML="";$("#pdpLegend").innerHTML="";$("#pdpNote").textContent="";return;}
+ renderPdpControls();
+ const pd=pdpData();if(!pd)return;
+ const yLab=S.task==="classification"?L.pdpYCls(S.classes[S.pdpClass]):L.pdpYReg;
+ if(pd.kind==="empty"){
+  $("#pdpChart").innerHTML=`<div class="note">${esc(L.pdpNoVals)}</div>`;
+  $("#pdpLegend").innerHTML=`<span>${esc(yLab)} — ${esc(modelName(S.selModel))}</span>`;
+  $("#pdpNote").textContent=L.pdpNoVals;return;}
+ if(pd.kind==="categorical"){
+  $("#pdpChart").innerHTML=barsHtml(pd.cats.map((cat,i)=>({
+   name:cat,v:pd.means[i],label:`${fmtBig(pd.means[i])} (n=${pd.counts[i]})`})),"v");
+  $("#pdpLegend").innerHTML=`<span>${esc(yLab)} — ${esc(modelName(S.selModel))}</span>`;
+  $("#pdpNote").textContent=L.pdpCatNote(pd.n,pd.d.name)+
+   (pd.unseen?" "+L.pdpUnseen(pd.unseen):"");
+  animateBars();return;}
+ const cw=($("#pdpChart").clientWidth||760);
+ const W=Math.round(clamp(cw,320,760)),H=W<500?300:340;
+ const padL=W<500?52:64,padR=14,padT=18,padB=46;
+ const xs=pd.grid,allY=[...pd.pdp,...pd.ice.flat()].filter(Number.isFinite);
+ let yMin=allY.length?Math.min(...allY):0,yMax=allY.length?Math.max(...allY):1;
+ if(S.task==="classification"){yMin=Math.min(0,yMin);yMax=Math.max(1,yMax);}
+ if(!(yMax-yMin>1e-12)){const pad=Math.max(Math.abs(yMax)*0.1,0.5);yMax+=pad;yMin-=pad;}
+ const xMin=xs[0],xMax=xs[xs.length-1];
+ const X=v=>padL+(W-padL-padR)*(xMax>xMin?(v-xMin)/(xMax-xMin):0.5);
+ const Y=v=>padT+(H-padT-padB)*(1-(clamp(v,yMin,yMax)-yMin)/(yMax-yMin));
+ const first=pd.pdp[0],last=pd.pdp[pd.pdp.length-1];
+ const dir=!Number.isFinite(first)||!Number.isFinite(last)?L.pdpFlat
+  :last-first>0.02*(yMax-yMin)?L.pdpUp:first-last>0.02*(yMax-yMin)?L.pdpDown:L.pdpFlat;
+ const trend=L.pdpTrend(dir,fmtBig(first),fmtBig(last));
+ let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L.pdpT)}: ${esc(pd.d.name)}. ${esc(trend)}"><desc>${esc(trend)}</desc>`;
+ for(let i=0;i<=4;i++){const v=yMin+(yMax-yMin)*i/4,y=Y(v);
+  svg+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(110,200,255,.2)"/>
+   <text x="${padL-8}" y="${y+4}" fill="#9fc3dd" font-size="12" text-anchor="end">${fmtBig(v)}</text>`;}
+ for(let i=0;i<=4;i++){const v=xMin+(xMax-xMin)*i/4,x=X(v);
+  svg+=`<text x="${x}" y="${H-24}" fill="#9fc3dd" font-size="12" text-anchor="middle">${fmtBig(v)}</text>`;}
+ svg+=`<text x="${W/2}" y="${H-4}" fill="#eaf6ff" font-size="13" text-anchor="middle">${esc(pd.d.name)}</text>`;
+ svg+=`<text x="16" y="${H/2}" fill="#eaf6ff" font-size="13" text-anchor="middle" transform="rotate(-90 16 ${H/2})">${esc(yLab)}</text>`;
+ pd.ice.forEach(line=>{
+  svg+=`<polyline fill="none" stroke="rgba(167,139,250,.35)" stroke-width="1.2" points="${
+   line.map((v,i)=>X(xs[i])+","+Y(Number.isFinite(v)?v:yMin)).join(" ")}"/>`;});
+ svg+=`<polyline fill="none" stroke="#22d3ee" stroke-width="3.4" stroke-linejoin="round" points="${
+  pd.pdp.map((v,i)=>X(xs[i])+","+Y(Number.isFinite(v)?v:yMin)).join(" ")}"/>`;
+ pd.pdp.forEach((v,i)=>{svg+=`<circle cx="${X(xs[i])}" cy="${Y(Number.isFinite(v)?v:yMin)}" r="3.6" fill="#22d3ee"/>`;});
+ svg+="</svg>";
+ $("#pdpChart").innerHTML=svg;
+ $("#pdpLegend").innerHTML=
+  `<span><span class="dot" style="background:#22d3ee"></span>${esc(L.pdpMean)}</span>
+   <span><span class="dot" style="background:#a78bfa"></span>${esc(L.pdpIce)}</span>
+   <span>${esc(modelName(S.selModel))}</span>`;
+ $("#pdpNote").textContent=L.pdpNote(pd.n,pd.d.name)+" "+trend;}
+function renderLocal(){
+ const L=t();
+ if(S.error||!hasModels()){$("#localInfo").innerHTML="";$("#localWrap").innerHTML="";
+  $("#cfThreshWrap").style.display="none";$("#cfThreshold").value="";return;}
+ const ld=localData();if(!ld)return;
+ $("#localRow").max=S.rawX.length;
+ if(document.activeElement!==$("#localRow"))$("#localRow").value=ld.pos+1;
+ let info=`<b>#${ld.pos+1}</b> · ${ld.inTest?L.localInTest:L.localInTrain}<br>`;
+ if(S.task==="classification"){
+  info+=`${L.localActual}: <b>${esc(S.classes[ld.actual])}</b> · ${L.localPred}: <b>${esc(S.classes[ld.pred])}</b> · ${L.localProb}: `+
+   S.classes.map((c,k)=>`${esc(c)} ${fmt(ld.out[k])}`).join(" · ");
+ }else info+=`${L.localActual}: <b>${fmtBig(ld.actual)}</b> · ${L.localPred}: <b>${fmtBig(ld.pred)}</b>`;
+ info+=`<br>${esc(ld.scalarLabel)} = <b>${fmtBig(ld.base)}</b> — ${esc(modelName(S.selModel))}`;
+ $("#localInfo").innerHTML=info;
+ const max=Math.max(1e-12,...ld.contribs.map(c=>Number.isFinite(c.delta)?Math.abs(c.delta):0));
+ $("#localWrap").innerHTML=`<div class="bars">`+ld.contribs.map(c=>{
+  const dv=Number.isFinite(c.delta)?c.delta:0;
+  const w=clamp(Math.abs(dv)/max*50,0,50);
+  const l=dv>=0?50:50-w;
+  const bg=dv>=0?"linear-gradient(90deg,#047857,#34d399)":"linear-gradient(90deg,#fb7185,#e11d48)";
+  return `<div class="barrow"><span class="nm">${esc(c.name)}<br><span style="color:var(--mut);font-size:12px">${esc(displayVal(c.current))} · ${esc(L.localReplace)} ${esc(displayVal(c.typical))} · ${esc(L.localAfter)}: ${esc(fmtBig(c.after))}</span></span>
+   <span class="divtrack"><span class="divfill" data-l="${l}" data-w="${w}" style="left:50%;width:0;background:${bg}"></span></span>
+   <span class="vl">${dv>=0?"+":""}${fmtBig(c.delta)}</span></div>`;}).join("")+"</div>"+
+  `<p class="report">${esc(L.localNote)}</p>`;
+ $("#cfThreshWrap").style.display=S.task==="regression"?"":"none";
+ if(S.task==="regression"&&!$("#cfThreshold").value){
+  const med=median(S.trainIdx.map(i=>S.y[i]));
+  $("#cfThreshold").value=Number.isFinite(med)?String(med):"";}}
+function renderCf(){
+ const L=t(),cf=S.cf;
+ if(!cf){$("#cfResult").innerHTML="";return;}
+ const thrHtml=cf.threshold!==undefined&&Number.isFinite(cf.threshold)
+  ?`<p class="report">${esc(L.cfThreshUsed(fmtBig(cf.threshold)))}</p>`:"";
+ if(!cf.found){$("#cfResult").innerHTML=`<div class="note">${esc(L.cfNone)}</div>`+thrHtml;return;}
+ $("#cfResult").innerHTML=`<div class="realnote">${esc(L.cfFound(fmt(cf.cost),cf.fromLabel,cf.toLabel))}<br>`+
+  cf.changes.map(c=>`<b>${esc(L.cfChange(c.name,c.old,c.new))}</b>`).join("<br>")+
+  `</div>`+thrHtml+`<p class="report">${esc(L.cfNote)}</p>`;}
+function renderAll(){
+ renderDashboard();renderDataReport();renderMetrics();renderGlobal();
+ renderPdp();renderLocal();renderCf();animateBars();}
+/* ================= Events ================= */
+const BUSY_IDS=["trainBtn","importText","sampleLoan","sampleHouse","targetSel","taskSel","modelSel","cfBtn"];
+function setBusy(busy){S.busy=busy;
+ BUSY_IDS.forEach(id=>{const el=$("#"+id);if(el)el.disabled=busy;});
+ const lab=$("#csvFileLab");if(lab)lab.style.opacity=busy?"0.45":"";
+ const btn=$("#trainBtn");if(btn)btn.textContent=busy?t().training:t().trainBtn;}
+function runHeavy(fn,after){
+ /* disable + show "working" and yield so it paints before heavy compute;
+    extra clicks while busy are ignored/merged */
+ if(S.busy)return;
+ setBusy(true);setStatus("trainMsg","training");
+ setTimeout(()=>{
+  try{const ok=fn();
+   if(MSG.trainMsg&&MSG.trainMsg.key==="training")clearStatus("trainMsg");
+   if(after)after(ok);}
+  finally{setBusy(false);renderStatus();}
+ },30);}
+function setData(raw,source,sampleKind){
+ S.raw=raw;S.source=source;S.sampleKind=sampleKind||null;
+ S.targetIdx=raw.headers.length-1;S.pdpFeature=0;S.localPos=0;
+ S.pdpClass=1;$("#cfThreshold").value="";
+ renderTargetOptions();return analyze();}
+function renderTargetOptions(){
+ if(!S.raw)return;
+ $("#targetSel").innerHTML=S.raw.headers.map((h,i)=>
+  `<option value="${i}" ${i===S.targetIdx?"selected":""}>${esc(h)}</option>`).join("");}
+function importText(text){
+ if(!text||!String(text).trim()){setStatus("csvMsg","emptyPaste");return;}
+ if(String(text).length>PASTE_CAP){setStatus("csvMsg","pasteTooBig");return;}
+ const parsed=parseCSV(text);
+ if(!parsed||!parsed.rows.length){setStatus("csvMsg","errParse");return;}
+ const ok=setData(parsed,"user");
+ if(!ok||S.error){setStatusError("csvMsg");return;}
+ const total=parsed.totalRows!==undefined?parsed.totalRows:parsed.rows.length;
+ setStatusParts("csvMsg",[{key:"importedUsed",params:[S.report.rows,total]},
+  ...(parsed.bad?[{text:" "},{key:"badRows",params:[parsed.bad]}]:[])]);
+ log("logImport");}
+$("#importText").addEventListener("click",()=>{
+ if(S.busy)return;
+ const text=$("#csvIn").value;
+ if(!text||!text.trim()||text.length>PASTE_CAP){importText(text);return;}
+ runHeavy(()=>importText(text));});
+let fileSeq=0;
+$("#csvFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f||S.busy)return;
+ if(f.size>5*1024*1024){setStatus("csvMsg","errFileBig");return;}
+ const seq=++fileSeq;
+ f.text().then(text=>{if(seq!==fileSeq)return;runHeavy(()=>importText(text));})
+  .catch(()=>{if(seq===fileSeq)setStatus("csvMsg","errFile");});});
+$("#csvFileLab").addEventListener("keydown",e=>{
+ if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!S.busy)$("#csvFile").click();}});
+$("#sampleLoan").addEventListener("click",()=>runHeavy(()=>{
+ setData(sampleLoan(),"sample","loan");log("logSampleLoan");}));
+$("#sampleHouse").addEventListener("click",()=>runHeavy(()=>{
+ setData(sampleHouse(),"sample","house");log("logSampleHouse");}));
+$("#targetSel").addEventListener("change",e=>{
+ if(S.busy){e.target.value=S.targetIdx;return;}
+ S.targetIdx=+e.target.value;S.pdpFeature=0;S.localPos=0;$("#cfThreshold").value="";
+ runHeavy(()=>{analyze();log("logTarget");});});
+$("#taskSel").addEventListener("change",e=>{
+ if(S.busy){e.target.value=S.taskMode;return;}
+ S.taskMode=e.target.value;$("#cfThreshold").value="";
+ runHeavy(()=>{analyze();log("logTarget");});});
+$("#trainBtn").addEventListener("click",()=>{
+ syncCfgInputs();
+ runHeavy(()=>analyze(),ok=>{
+  if(ok){setStatus("trainMsg","trained",[S.trainMs]);log("logTrain");}
+  else setStatusError("trainMsg");});});
+["#seedIn","#testPct","#depthIn","#treesIn","#repeatsIn"].forEach(id=>{
+ $(id).addEventListener("input",()=>{if(hasModels())renderDashboard();});
+ $(id).addEventListener("change",()=>{syncCfgInputs();if(hasModels())renderDashboard();});});
+$("#modelSel").addEventListener("change",e=>{
+ if(S.busy){e.target.value=S.selModel;return;}
+ S.selModel=e.target.value;S.cf=null;
+ runHeavy(()=>{
+  if(hasModels()){
+   S.perm=permutationImportance(S.models[S.selModel]);S.permModel=S.selModel;}
+  renderAll();log("logModel");});});
+$("#pdpFeature").addEventListener("change",e=>{S.pdpFeature=+e.target.value;renderPdp();animateBars();});
+$("#pdpClass").addEventListener("change",e=>{S.pdpClass=+e.target.value;renderPdp();animateBars();});
+function setLocalPos(p){S.localPos=clamp(p,0,Math.max(0,S.rawX.length-1));S.cf=null;
+ renderLocal();renderCf();animateBars();
+ $("#localRow").value=S.localPos+1;}
+$("#localPrev").addEventListener("click",()=>setLocalPos(S.localPos-1));
+$("#localNext").addEventListener("click",()=>setLocalPos(S.localPos+1));
+$("#localRow").addEventListener("change",e=>{
+ const v=parseInt(normDigits(e.target.value),10);
+ if(Number.isFinite(v))setLocalPos(v-1);
+ else e.target.value=S.localPos+1;});
+$("#cfThreshold").addEventListener("input",()=>{S.cf=null;renderCf();});
+$("#cfBtn").addEventListener("click",()=>{
+ if(S.error||!hasModels()||S.busy)return;
+ runHeavy(()=>{S.cf=findCounterfactual();renderCf();log("logCf");});});
+/* ================= Export ================= */
+function download(name,content,type){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ setStatus("expMsg","downloaded");log("logExport");}
+function exportGuard(){
+ if(S.error||!hasModels()){setStatusError("expMsg");return false;}
+ return true;}
+function reportObj(){
+ const nn=v=>Number.isFinite(v)?v:null;
+ const metrics={};
+ MODEL_KEYS.forEach(k=>{if(!S.metrics[k])return;
+  const m=S.metrics[k];
+  metrics[k]=S.task==="classification"
+   ?{trainAccuracy:nn(m.train.acc),testAccuracy:nn(m.test.acc),testF1Macro:nn(m.test.f1),
+     testAuc:nn(m.test.auc),testLogLoss:nn(m.test.logloss),confusionTest:m.test.conf,
+     oob:k==="forest"&&S.models.forest.oob!==undefined?nn(S.models.forest.oob):null}
+   :{trainR2:nn(m.train.r2),testR2:nn(m.test.r2),testRmse:nn(m.test.rmse),
+     testMae:nn(m.test.mae),oob:k==="forest"&&S.models.forest.oob!==undefined?nn(S.models.forest.oob):null};});
+ const ld=hasModels()?localData():null;
+ return{project:"Explainable AI Lab",credit:"Programmer Mortada / المبرمج مرتضى",
+  generatedAt:new Date().toISOString(),
+  dataSource:S.source==="sample"?"SYNTHETIC SAMPLE ("+S.sampleKind+") - not real data":"user data",
+  target:S.raw?S.raw.headers[S.targetIdx]:null,task:S.task,classes:S.classes,
+  settings:S.trainedCfg?{...S.trainedCfg}:readCfg(),
+  explainedModel:S.selModel,bestModel:S.best,trainExplainMs:S.trainMs,
+  report:S.report?{rows:S.report.rows,train:S.report.train,test:S.report.test,
+   droppedMissingTarget:S.report.droppedTarget,trimmedOverCap:S.report.trimmed,
+   trimmedFeatures:S.report.trimmedCols,droppedFeatures:S.report.droppedFeats,
+   classesAbsentFromTest:S.report.absentTest}:null,
+  features:S.defs.map(d=>({name:d.name,type:d.numeric?"numeric":"categorical",
+   missing:d.miss,convertedNonNumeric:d.converted||0,unique:d.unique,dropped:!!d.dropped,
+   ...(d.numeric?{median:nn(d.median),min:nn(d.min),max:nn(d.max),iqr:nn(d.iqr)}
+    :{mode:d.mode,categories:d.cats,hasOther:d.hasOther})})),
+  metrics,
+  permutationImportance:S.perm?{model:S.permModel,baselineScore:nn(S.perm.base),
+   evalRows:S.perm.evalN,repeats:S.perm.repeats,
+   results:S.perm.results.map(r=>({feature:r.name,meanDrop:nn(r.mean),sd:nn(r.sd)}))}:null,
+  impurityImportance:{tree:impurityByFeature(S.models.tree),
+   forest:impurityByFeature(S.models.forest)},
+  linearCoefficients:S.models.linear?S.encCols.map((ec,ei)=>({feature:ec.name,
+   coefficients:S.models.linear.coef.map(w=>nn(w[ei]))})):null,
+  highCorrelations:S.corr,
+  localExplanation:ld?{row:ld.pos+1,inTest:ld.inTest,
+   actual:S.task==="classification"?S.classes[ld.actual]:nn(ld.actual),
+   predicted:S.task==="classification"?S.classes[ld.pred]:nn(ld.pred),
+   contributions:ld.contribs.map(c=>({feature:c.name,current:c.current,
+    replacement:c.typical,predictionAfter:nn(c.after),delta:nn(c.delta)}))}:null,
+  counterfactual:S.cf,
+  note:"Real in-browser training/explanation. Declared limits: rows used up to 5000, features up to 60; tree thresholds from up to 24 quantile candidates plus unique-value boundaries capped at 48; permutation on up to 500 test rows; PDP up to 300 rows; counterfactual searches singles and pairs (top 6 features, 7-value grid) and returns the cheapest; local occlusion vs train median/mode (not SHAP). Importance is not causation."};}
+$("#expJson").addEventListener("click",()=>{
+ if(!exportGuard())return;
+ download("ai-explainability-report.json",JSON.stringify(reportObj(),null,2),"application/json");});
+$("#expCsv").addEventListener("click",()=>{
+ if(!exportGuard())return;
+ /* numbers stay raw (negative numbers are not formulas); only text is sanitised */
+ const q=v=>{
+  if(typeof v==="number")return Number.isFinite(v)?String(v):"";
+  let str=String(v===null||v===undefined?"":v);
+  if(/^\s*[=+\-@]/.test(str))str="'"+str.trimStart();
+  return /[",\n\r]/.test(str)?'"'+str.replace(/"/g,'""')+'"':str;};
+ const treeImp=impurityByFeature(S.models.tree)||[],forestImp=impurityByFeature(S.models.forest)||[];
+ const corrNames=new Set();S.corr.forEach(c=>{corrNames.add(c.a);corrNames.add(c.b);});
+ const source=S.source==="sample"?"SYNTHETIC_SAMPLE":"user_data";
+ const rows=["feature,permutation_mean_drop,permutation_sd,tree_impurity,forest_impurity,source,explained_model,high_correlation_warning"];
+ (S.perm?S.perm.results:[]).forEach(r=>{
+  rows.push([r.name,r.mean,r.sd,
+   (treeImp.find(a=>a.j===r.j)||{v:""}).v,
+   (forestImp.find(a=>a.j===r.j)||{v:""}).v,
+   source,S.permModel||S.selModel,
+   corrNames.has(r.name)?"yes |r|>0.85":"no"].map(q).join(","));});
+ download("feature-importance.csv","\ufeff"+rows.join("\n"),"text/csv;charset=utf-8");});
+$("#copyBtn").addEventListener("click",async()=>{
+ if(!exportGuard())return;
+ const top=S.perm&&S.perm.results[0];
+ /* snapshot as params so a copy-failure message re-translates with the UI */
+ const snap={sample:S.source==="sample",task:S.task,rows:S.report.rows,
+  best:S.best,bestMetric:S.best?primaryMetric(S.metrics[S.best].test):null,
+  sel:S.selModel,topName:top?top.name:null,
+  topMean:top?top.mean:null,topSd:top?top.sd:null};
+ const txt=t().copySummary(snap);
+ try{await navigator.clipboard.writeText(txt);setStatus("expMsg","copied");}
+ catch(e){setStatusParts("expMsg",[{key:"copyFail"},{text:"\n"},
+  {key:"copySummary",params:[snap]}]);}});
+/* ================= Language ================= */
+function applyLang(){
+ const L=t();
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.title=L.title+" — "+L.credit;
+ $$("[data-i]").forEach(el=>{const v=L[el.dataset.i];if(typeof v==="string")el.textContent=v;});
+ $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("#howList").innerHTML=L.how.map(h=>`<li>${esc(h)}</li>`).join("");
+ $("#sabInput").placeholder=L.sabPlaceholder;
+ $("#sabInput").setAttribute("aria-label",L.sabName);
+ $("#sabBtn").setAttribute("aria-label",L.sabName);
+ $("#sabPanel").setAttribute("aria-label",L.sabName);
+ $("#sabClose").setAttribute("aria-label",L.closeLabel);
+ $("#csvFileLab").setAttribute("aria-label",L.importFile);
+ $$(".tblwrap").forEach(el=>{if(!el.getAttribute("aria-label")||el.dataset.i18nAria)
+  {el.setAttribute("aria-label",L.tableRegion);el.dataset.i18nAria="1";}});
+ $("#sabQuick").innerHTML=L.quick.map(q=>`<button type="button">${esc(q)}</button>`).join("");
+ $$("#sabQuick button").forEach(b=>b.addEventListener("click",()=>askSab(b.textContent)));
+ try{localStorage.setItem("xai-lang",lang);}catch(e){}
+ if(S.raw)renderTargetOptions();
+ if(S.busy)$("#trainBtn").textContent=L.training;
+ renderAll();renderLog();renderStatus();
+ if(sabGreetEl)sabGreetEl.textContent=L.sabHi;}
+$("#langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();});
+/* ================= Sabouna AI ================= */
+const sabPanel=$("#sabPanel");let sabHistory=[],sabGreeted=false,sabGreetEl=null;
+function sabAdd(txt,me){const d=document.createElement("div");
+ d.className="msg "+(me?"me":"bot");d.textContent=txt;
+ $("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=1e9;return d;}
+function setSab(open){sabPanel.classList.toggle("open",open);
+ $("#sabBtn").setAttribute("aria-expanded",String(open));
+ if(open&&!sabGreeted){sabGreeted=true;sabGreetEl=sabAdd(t().sabHi);}
+ if(open)$("#sabInput").focus();}
+$("#sabBtn").addEventListener("click",()=>setSab(!sabPanel.classList.contains("open")));
+$("#sabClose").addEventListener("click",()=>{setSab(false);$("#sabBtn").focus();});
+document.addEventListener("keydown",e=>{
+ if(!sabPanel.classList.contains("open"))return;
+ if(e.key==="Escape"){setSab(false);$("#sabBtn").focus();return;}
+ if(e.key==="Tab"){ /* focus trap inside the dialog */
+  const focusables=$$("#sabPanel button, #sabPanel input").filter(el=>!el.disabled);
+  if(!focusables.length)return;
+  const first=focusables[0],last=focusables[focusables.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+let eyeRaf=0,eyeEvent=null;
+function moveEyes(e){
+ let reduced=false;
+ try{reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(err){}
+ if(reduced)return;
+ eyeEvent=e;
+ if(eyeRaf)return;
+ const run=()=>{eyeRaf=0;if(!eyeEvent)return;
+  const b=$("#sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+  const dx=clamp((eyeEvent.clientX-cx)/60,-3,3),dy=clamp((eyeEvent.clientY-cy)/60,-2.5,2.5);
+  $$("#sabBtn .pupil").forEach(pu=>pu.style.transform=`translate(${dx}px,${dy}px)`);};
+ if(typeof requestAnimationFrame==="function")eyeRaf=requestAnimationFrame(run);
+ else run();}
+document.addEventListener("pointermove",moveEyes);
+document.addEventListener("pointerdown",moveEyes);
+function normQ(q){
+ let s=normDigits(String(q||"")).toLowerCase()
+  .replace(/[\u064B-\u0652\u0640]/g,"")
+  .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+  .replace(/[^\p{L}\p{N}\s]/gu," ");
+ const dialect={شنو:"ما",شو:"ما",ايش:"ما",ليش:"لماذا",ليه:"لماذا",منو:"من",مين:"من",
+  شلون:"كيف",ازاي:"كيف",كيفاش:"كيف",هسه:"الان",اريد:"اريد",عايز:"اريد",بدي:"اريد"};
+ s=s.split(/\s+/).filter(Boolean).map(w=>{
+  if(dialect[w])w=dialect[w];
+  if(w.length>3&&w.startsWith("ال"))w=w.slice(2);
+  if(w.length>4&&w.startsWith("لل"))w=w.slice(2);
+  return w;}).join(" ");
+ return " "+s+" ";}
+function localAnswer(q){
+ const L=t(),s=normQ(q),ar=lang==="ar";
+ const warn=S.source==="sample"?L.synthetic+"\n":"";
+ const has=hasModels();
+ const top=has&&S.perm?S.perm.results[0]:null;
+ if(/كيف.*(استخدم|استعمال|اشغل)|how (do i|to) use|طريقه استخدام/.test(s))
+  return L.how.map((x,i)=>(i+1)+". "+x).join("\n");
+ if(/ما هذا مشروع|شنو هذا|what is this project|عن مشروع|about this project|هذا مشروع/.test(s))return ar?
+  "هذا مختبر تفسير نماذج الذكاء الاصطناعي: تدرّب انحداراً لوجستياً وشجرة قرار وغابة عشوائية على بياناتك، ثم تفسّرها بأهمية التبديل وPDP/ICE والتفسير المحلي والمثال المضاد — كل الحسابات حقيقية في متصفحك.":
+  "This is the Explainable AI Lab: train logistic regression, a decision tree and a random forest on your data, then explain them with permutation importance, PDP/ICE, local occlusion and counterfactuals — all really computed in your browser.";
+ if(/من صنعك|من مطورك|من انت|who are you|who (made|developed) you|your (maker|developer|creator)/.test(s))return ar?
+  "أنا صابونة AI 🔴 مساعد هذا المشروع، وصانعي ومطوّري هو المبرمج مرتضى.":
+  "I am Sabouna AI 🔴, this project's assistant, made and developed by Programmer Mortada.";
+ if(/مثال مضاد|counterfactual/.test(s))return warn+(ar?
+  "المثال المضاد يبحث فعلياً ضمن نطاقات بياناتك عن أصغر تغيير يقلب تنبؤ الصف المختار: نبحث المفردة والأزواج معاً (الأزواج لأهم 6 ميزات بشبكة 7 قيم) ونعيد الأرخص فعلاً بكلفة معيارية بـIQR. اختر صفاً واضغط «ابحث عن أصغر مثال مضاد» — إن لم يوجد ضمن الشبكة سنقول ذلك بصراحة. هو شرح للنموذج لا توصية عملية.":
+  "The counterfactual really searches inside your data's ranges for the smallest change that flips the selected row: singles and pairs together (pairs for the top 6 features on a 7-value grid), returning the truly cheapest at IQR-normalised cost. Pick a row and press “Find smallest counterfactual” — if none exists in the grid we say so. It explains the model; it is not practical advice.");
+ if(/اعتماد جزيي|partial dependence|\bpdp\b|\bice\b/.test(s))return warn+(ar?
+  "الاعتماد الجزئي PDP يحرّك ميزة واحدة عبر كميات من بيانات التدريب ويقيس متوسط التنبؤ على صفوف الاختبار — شكل المنحنى يكشف عتبات وتشبعاً لا تراه الأهمية وحدها. خطوط ICE لصفوف حقيقية؛ تباعدها يعني تفاعل الميزة مع غيرها.":
+  "Partial dependence (PDP) moves one feature across quantiles of the training data and averages the prediction over test rows — the curve's shape reveals thresholds and saturation that importance alone hides. ICE lines are real rows; their spread means interactions with other features.");
+ if(/تفسير محلي|لماذا هذا قرار|ليش هذا قرار|why this decision|local explanation|هذا صف/.test(s)){
+  if(!has)return ar?
+   "التفسير المحلي يشرح قرار صف واحد بطريقة الاستبدال: نستبدل كل ميزة بوسيط/منوال التدريب ونقيس تغيّر التنبؤ، مع قيمة الاستبدال والتنبؤ بعدها. درّب النماذج أولاً ثم اختر صفاً.":
+   "Local explanation explains one row by occlusion: replace each feature with the train median/mode and measure the prediction change, showing the replacement value and the prediction after. Train first, then pick a row.";
+  const ld=localData();const top3=ld.contribs.slice(0,3);
+  return warn+(ar?
+   `للصف #${ld.pos+1}: الفعلي «${S.task==="classification"?S.classes[ld.actual]:fmtBig(ld.actual)}» والمتنبأ «${S.task==="classification"?S.classes[ld.pred]:fmtBig(ld.pred)}» بنموذج ${modelName(S.selModel)}. أكبر المساهمات (استبدال بالوسيط/المنوال): ${top3.map(c=>c.name+" ("+(c.delta>=0?"+":"")+fmtBig(c.delta)+"، بعد الاستبدال "+fmtBig(c.after)+")").join(sep())}. جرّب زر المثال المضاد لترى أصغر تغيير يقلب القرار.`:
+   `For row #${ld.pos+1}: actual “${S.task==="classification"?S.classes[ld.actual]:fmtBig(ld.actual)}”, predicted “${S.task==="classification"?S.classes[ld.pred]:fmtBig(ld.pred)}” by ${modelName(S.selModel)}. Largest contributions (median/mode occlusion): ${top3.map(c=>c.name+" ("+(c.delta>=0?"+":"")+fmtBig(c.delta)+", after replacement "+fmtBig(c.after)+")").join(", ")}. Try the counterfactual button for the smallest change that flips it.`);}
+ if(/اهميه|اهم ميزه|top feature|most important|permutation|تبديل/.test(s)){
+  if(!has||!top)return ar?
+   "أهمية التبديل: نخلط قيم ميزة على مجموعة الاختبار ونقيس هبوط الدرجة بتكرارات — الميزة التي ينهار الأداء عند خلطها هي التي يعتمد عليها النموذج فعلاً. درّب النماذج أولاً لأعطيك أرقام بياناتك. الأهمية ليست سببية.":
+   "Permutation importance: shuffle a feature's values on the test set and measure the score drop over repeats — the feature whose shuffling collapses performance is what the model truly relies on. Train first and I will give your numbers. Importance is not causation.";
+  return warn+(ar?
+   `أهم ميزة عند نموذج ${modelName(S.selModel)} هي «${top.name}»: خلط قيمها يُهبط ${primaryName()} على الاختبار بمقدار ${fmt(top.mean)} ± ${fmt(top.sd)} (متوسط ${S.perm.repeats} تكرارات، أساس ${fmt(S.perm.base)}). التالي: ${S.perm.results.slice(1,4).map(r=>r.name+" ("+fmt(r.mean)+")").join(sep())}. تذكّر: الأهمية ليست سببية${S.corr.length?"، وعندك "+S.corr.length+" ارتباطات عالية تشوّه التقاسم بين الميزات المرتبطة":""}.`:
+   `The top feature for ${modelName(S.selModel)} is “${top.name}”: shuffling it drops test ${primaryName()} by ${fmt(top.mean)} ± ${fmt(top.sd)} (mean of ${S.perm.repeats} repeats, baseline ${fmt(S.perm.base)}). Next: ${S.perm.results.slice(1,4).map(r=>r.name+" ("+fmt(r.mean)+")").join(", ")}. Remember: importance is not causation${S.corr.length?", and you have "+S.corr.length+" high correlations distorting sharing between correlated features":""}.`);}
+ if(!has)return null;
+ const bestM=S.best?S.metrics[S.best].test:null;
+ if(/افضل نموذج|best model|دقه|accuracy|مقاييس|metrics|r2/.test(s))return warn+(ar?
+  `على مجموعة الاختبار (${S.report.test} صفاً لم ترها النماذج): ${MODEL_KEYS.map(k=>modelName(k)+" "+primaryName()+" "+fmt(primaryMetric(S.metrics[k].test))).join(" · ")}. ${S.best?"الأفضل "+modelName(S.best)+(S.task==="classification"?" بدقة "+fmt(bestM.acc)+" وF1 "+fmt(bestM.f1)+" وAUC "+fmt(bestM.auc):" بـR² "+fmt(bestM.r2)+" وRMSE "+fmtBig(bestM.rmse))+".":"لا يمكن إعلان أفضل نموذج لأن المقياس غير معرّف."}`:
+  `On the test set (${S.report.test} unseen rows): ${MODEL_KEYS.map(k=>modelName(k)+" "+primaryName()+" "+fmt(primaryMetric(S.metrics[k].test))).join(" · ")}. ${S.best?"Best is "+modelName(S.best)+(S.task==="classification"?" with accuracy "+fmt(bestM.acc)+", F1 "+fmt(bestM.f1)+", AUC "+fmt(bestM.auc):" with R² "+fmt(bestM.r2)+", RMSE "+fmtBig(bestM.rmse))+".":"No best model can be declared because the metric is undefined."}`);
+ if(/لوحه|موشرات|dashboard|indicators/.test(s))return warn+(ar?
+  `الآن: ${S.report.rows} صفاً (${S.report.train} تدريب/${S.report.test} اختبار)، ${S.defs.length} ميزة (${S.encCols.length} مشفّرة)، مهمة ${S.task==="classification"?"تصنيف "+S.classes.length+" فئات":"انحدار"}، ${S.best?"أفضل نموذج "+modelName(S.best):"لا أفضل نموذج معلن"}، أهم ميزة «${top?top.name:"—"}» عند ${modelName(S.selModel)}، ${S.corr.length} ارتباطات عالية، وزمن تدريب وتفسير ${S.trainMs} مللي ثانية.`:
+  `Right now: ${S.report.rows} rows (${S.report.train} train/${S.report.test} test), ${S.defs.length} features (${S.encCols.length} encoded), ${S.task==="classification"?"classification with "+S.classes.length+" classes":"regression"}, ${S.best?"best model "+modelName(S.best):"no best model declared"}, top feature “${top?top.name:"—"}” for ${modelName(S.selModel)}, ${S.corr.length} high correlations, train+explain time ${S.trainMs} ms.`);
+ if(/ارتباط|correlation/.test(s))return warn+(S.corr.length?(ar?
+   `عندك ${S.corr.length} أزواج بارتباط عالٍ: ${S.corr.map(c=>c.a+" ↔ "+c.b+" (r="+fmt(c.r)+")").join(sep())}. خلط إحداها يترك الأخرى تحمل المعلومة، فتبدو كلتاهما أقل أهمية مما هي — فسّرهما معاً.`:
+   `You have ${S.corr.length} highly correlated pairs: ${S.corr.map(c=>c.a+" ↔ "+c.b+" (r="+fmt(c.r)+")").join(", ")}. Shuffling one leaves the other carrying the information, so both look less important than they are — interpret them together.`)
+  :(ar?"لا أزواج ميزات رقمية بارتباط خطي |r| > 0.85 في بيانات التدريب (الارتباطات الفئوية/غير الخطية لم تُفحص)."
+     :"No numeric feature pairs with linear |r| > 0.85 in training (categorical/non-linear associations were not checked)."));
+ return null;}
+let sabBusy=false;const sabQueue=[];
+async function askSab(q){
+ q=String(q||"").trim();if(!q)return;
+ if(sabBusy){sabQueue.push(q);return;}
+ sabBusy=true;
+ try{
+  sabAdd(q,true);
+  const local=localAnswer(q);
+  if(local){sabAdd(local);}
+  else{
+   const wait=sabAdd(t().thinking);
+   try{
+    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",
+     headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+     body:JSON.stringify({message:q,project:"ai-explainability-lab",lang,
+      history:sabHistory.slice(-10)})});
+    const data=await res.json().catch(()=>({}));
+    clearTimeout(to);
+    if(data.reply){wait.textContent=data.reply;
+     sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+    else wait.textContent=data.error||t().unavailable;
+   }catch(e){wait.textContent=t().unavailable;}}
+  $("#sabMsgs").scrollTop=1e9;
+ }finally{
+  sabBusy=false;
+  if(sabQueue.length)askSab(sabQueue.shift());}}
+$("#sabForm").addEventListener("submit",e=>{e.preventDefault();
+ const v=$("#sabInput").value;$("#sabInput").value="";askSab(v);});
+/* ================= Init ================= */
+S.raw=sampleLoan();S.source="sample";S.sampleKind="loan";
+S.targetIdx=S.raw.headers.length-1;
+applyLang();
+analyze();
+log("logInit");
+</script>
+</body>
+</html>
